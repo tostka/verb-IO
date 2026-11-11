@@ -20,6 +20,7 @@ function ConvertTo-StringSingleQuotedArrayLiteralTDO {
     AddedWebsite: https://github-com.translate.goog/BeatBrunner/PowerShell-Toolbox-Public/tree/main/Exchange/Oct-Win-Update-Check?_x_tr_sl=de&_x_tr_tl=fr&_x_tr_hl=en&_x_tr_pto=wapp
     AddedTwitter: 
     REVISIONS   :
+    * 10:14 AM 11/11/2026 pulled ValueFromPipeline support: w PROCESS{} it returns separate 'string' s. no comma-delimitting; wo PROCESS{} it returns only the last 'string' in an array. 
     * 9:14 AM 11/11/2026 init, grabbed iTrain's simple function from their Register-ExMonitorTask.ps1, added pipline support & CBH. Ren'd Convertto-Literal -> ConvertTo-StringSingleQuotedArrayLiteralTDO (aliased the orig, and TDO variant)
     .PARAMETER Value
     Value (coerced to string) to be converted to a PowerShell literal enclosed in single quotes    
@@ -40,13 +41,9 @@ function ConvertTo-StringSingleQuotedArrayLiteralTDO {
     [CmdletBinding()]
     [Alias('ConvertTo-Literal','ConvertTo-LiteralTDO')]
     Param(
-        [Parameter(Mandatory = $True, ValueFromPipeline = $True, HelpMessage = 'Value (coerced to string) to be converted to a PowerShell literal enclosed in single quotes')]
+        [Parameter(Mandatory = $True, HelpMessage = 'Value (coerced to string) to be converted to a PowerShell literal enclosed in single quotes')]
             [string[]]$Value
-    ) ;
-    PROCESS{
-        foreach ($val in $Value){
-            ($val | ForEach-Object { "'" + ($_ -replace "'", "''") + "'" }) -join ',' | write-output ; 
-        }
-    }  ;
+    ) ;        
+        ($Value | ForEach-Object { "'" + ($_ -replace "'", "''") + "'" }) -join ',' | write-output ;         
 } ; 
 #endregion CONVERTTO_STRINGSINGLEQUOTEDARRAYLITERALTDO ; #*------^ END ConvertTo-StringSingleQuotedArrayLiteralTDO ^------
