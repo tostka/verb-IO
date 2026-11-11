@@ -1,17 +1,17 @@
-﻿# ConvertTo-LiteralTDO.ps1
+﻿# ConvertTo-StringSingleQuotedArrayLiteralTDO.ps1
 
-#region CONVERTTO_LITERALTDO ; #*------v ConvertTo-LiteralTDO v------
-function ConvertTo-LiteralTDO {
+#region CONVERTTO_STRINGSINGLEQUOTEDARRAYLITERALTDO ; #*------v ConvertTo-StringSingleQuotedArrayLiteralTDO v------
+function ConvertTo-StringSingleQuotedArrayLiteralTDO {
     <#
     .SYNOPSIS
-    ConvertTo-LiteralTDO - Convert value to a PowerShell literal enclosed in single quotes (handy for building command-line arguments)
+    ConvertTo-StringSingleQuotedArrayLiteralTDO - Convert value to a PowerShell literal enclosed in single quotes (handy for building command-line arguments)
     .NOTES
     Version     : 1.0.0
     Author: Todd Kadrie
     Website     :	http://www.toddomation.com
     Twitter     :	@tostka / http://twitter.com/tostka
     CreatedDate : 2026-11-11
-    FileName    : ConvertTo-LiteralTDO.ps1
+    FileName    : ConvertTo-StringSingleQuotedArrayLiteralTDO.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
     Github      : https://github.com/tostka/verb-io
@@ -20,7 +20,7 @@ function ConvertTo-LiteralTDO {
     AddedWebsite: https://github-com.translate.goog/BeatBrunner/PowerShell-Toolbox-Public/tree/main/Exchange/Oct-Win-Update-Check?_x_tr_sl=de&_x_tr_tl=fr&_x_tr_hl=en&_x_tr_pto=wapp
     AddedTwitter: 
     REVISIONS   :
-    * 8:34 AM 11/11/2026 init, grabbed iTrain's simple function from their Register-ExMonitorTask.ps1, added pipline support & CBH.
+    * 9:14 AM 11/11/2026 init, grabbed iTrain's simple function from their Register-ExMonitorTask.ps1, added pipline support & CBH. Ren'd Convertto-Literal -> ConvertTo-StringSingleQuotedArrayLiteralTDO (aliased the orig, and TDO variant)
     .PARAMETER Value
     Value (coerced to string) to be converted to a PowerShell literal enclosed in single quotes    
     .INPUTS
@@ -28,9 +28,9 @@ function ConvertTo-LiteralTDO {
     .OUTPUTS
     System.String[] emits a literal enclosed in single quotes
     .DESCRIPTION
-    ConvertTo-LiteralTDO - Convert value to a PowerShell literal enclosed in single quotes (handy for building command-line arguments)
+    ConvertTo-StringSingleQuotedArrayLiteralTDO - Convert value to a PowerShell literal enclosed in single quotes (handy for building command-line arguments)
     .EXAMPLE
-    PS> $Command = "& $(ConvertTo-LiteralTDO $TaskScriptPath) -Servers $(ConvertTo-LiteralTDO $Servers) -To $(ConvertTo-LiteralTDO $To) -From $(ConvertTo-LiteralTDO $From)"
+    PS> $Command = "& $(ConvertTo-StringSingleQuotedArrayLiteralTDO $TaskScriptPath) -Servers $(ConvertTo-StringSingleQuotedArrayLiteralTDO $Servers) -To $(ConvertTo-StringSingleQuotedArrayLiteralTDO $To) -From $(ConvertTo-StringSingleQuotedArrayLiteralTDO $From)"
     Demo building scheduled task Command parameter
     .LINK
     https://github.com/tostka/verb-io/
@@ -38,7 +38,7 @@ function ConvertTo-LiteralTDO {
     https://github.com/BeatBrunner/PowerShell-Toolbox-Public/blob/main/Exchange/Oct-Win-Update-Check/README.en.md
     #>
     [CmdletBinding()]
-    [Alias('ConvertTo-Literal')]
+    [Alias('ConvertTo-Literal','ConvertTo-LiteralTDO')]
     Param(
         [Parameter(Mandatory = $True, ValueFromPipeline = $True, HelpMessage = 'Value (coerced to string) to be converted to a PowerShell literal enclosed in single quotes')]
             [string[]]$Value
@@ -49,4 +49,4 @@ function ConvertTo-LiteralTDO {
         }
     }  ;
 } ; 
-#endregion CONVERTTO_LITERALTDO ; #*------^ END ConvertTo-LiteralTDO ^------
+#endregion CONVERTTO_STRINGSINGLEQUOTEDARRAYLITERALTDO ; #*------^ END ConvertTo-StringSingleQuotedArrayLiteralTDO ^------
