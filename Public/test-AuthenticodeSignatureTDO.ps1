@@ -17,6 +17,7 @@ function test-AuthenticodeSignatureTDO {
     Github      : https://github.com/tostka/verb-io
     Tags        : Powershell,Authenticode,Signature,CodeSigning,Developoment
     REVISIONS   :
+    * 10:18 AM 11/25/2026 fix/rem spurious sign-file alias
     * 1:24 PM 11/5/2026 reworked fail logic to skip throw (which can't be properly caught for handling)
     * 12:55 PM 11/4/2026 fixed typo in rgx match
     * 9:05 AM 10/15/2026 init
@@ -58,7 +59,7 @@ function test-AuthenticodeSignatureTDO {
     Demo signing all suitable files in a monolithic all-in-one module (postfilter excludes include dir files encapsulated in the signed main .psm1 file)
     #>
     [CmdletBinding()]
-    [Alias('sign-file')]
+    ##[Alias('sign-file')]
     Param(
         [Parameter(Mandatory = $True, ValueFromPipeline = $True, HelpMessage = 'What file(s) would you like to sign?')]
             [system.io.fileinfo[]]$file, 
