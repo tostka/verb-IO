@@ -1,11 +1,11 @@
-﻿# verb-IO.psm1
+﻿# verb-io.psm1
 
 
 <#
 .SYNOPSIS
 verb-IO - Powershell Input/Output generic functions module
 .NOTES
-Version     : 20.3.1.0.0
+Version     : 20.4.0.0.0
 Author      : Todd Kadrie
 Website     :	https://www.toddomation.com
 Twitter     :	@tostka
@@ -773,7 +773,7 @@ function clear-HostIndent {
     Author      : Todd Kadrie
     Website     : http://www.toddomation.com
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 20.3.11-12
+    CreatedDate : 2023-01-12
     FileName    : clear-HostIndent.ps1
     License     : MIT License
     Copyright   : (c) 2022 Todd Kadrie
@@ -3845,7 +3845,7 @@ function Convert-NumbertoWords {
     Author      : smithcbp
     Website     : https://github.com/smithcbp
     Twitter     : 
-    CreatedDate : 20.3.11-06
+    CreatedDate : 2023-01-06
     FileName    : Convert-NumbertoWords
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -5158,6 +5158,56 @@ https://gist.github.com/joegasper/e862f71b5a2658fae21fd36f7231b33c
 }
 
 #*------^ ConvertTo-SRT.ps1 ^------
+
+
+#*------v ConvertTo-StringSingleQuotedArrayLiteralTDO.ps1 v------
+function ConvertTo-StringSingleQuotedArrayLiteralTDO {
+    <#
+    .SYNOPSIS
+    ConvertTo-StringSingleQuotedArrayLiteralTDO - Convert value to a PowerShell literal enclosed in single quotes (handy for building command-line arguments)
+    .NOTES
+    Version     : 1.0.0
+    Author: Todd Kadrie
+    Website     :	http://www.toddomation.com
+    Twitter     :	@tostka / http://twitter.com/tostka
+    CreatedDate : 2026-11-11
+    FileName    : ConvertTo-StringSingleQuotedArrayLiteralTDO.ps1
+    License     : (none asserted)
+    Copyright   : (none asserted)
+    Github      : https://github.com/tostka/verb-io
+    Tags        : Powershell,Text,Parameter,Arguments,Handling,Conversion
+    AddedCredit : iTrain GmbH, info@itrain.ch
+    AddedWebsite: https://github-com.translate.goog/BeatBrunner/PowerShell-Toolbox-Public/tree/main/Exchange/Oct-Win-Update-Check?_x_tr_sl=de&_x_tr_tl=fr&_x_tr_hl=en&_x_tr_pto=wapp
+    AddedTwitter: 
+    REVISIONS   :
+    * 10:14 AM 11/11/2026 pulled ValueFromPipeline support: w PROCESS{} it returns separate 'string' s. no comma-delimitting; wo PROCESS{} it returns only the last 'string' in an array. 
+    * 9:14 AM 11/11/2026 init, grabbed iTrain's simple function from their Register-ExMonitorTask.ps1, added pipline support & CBH. Ren'd Convertto-Literal -> ConvertTo-StringSingleQuotedArrayLiteralTDO (aliased the orig, and TDO variant)
+    .PARAMETER Value
+    Value (coerced to string) to be converted to a PowerShell literal enclosed in single quotes    
+    .INPUTS
+    None, does not accept pipeline inputs
+    .OUTPUTS
+    System.String[] emits a literal enclosed in single quotes
+    .DESCRIPTION
+    ConvertTo-StringSingleQuotedArrayLiteralTDO - Convert value to a PowerShell literal enclosed in single quotes (handy for building command-line arguments)
+    .EXAMPLE
+    PS> $Command = "& $(ConvertTo-StringSingleQuotedArrayLiteralTDO $TaskScriptPath) -Servers $(ConvertTo-StringSingleQuotedArrayLiteralTDO $Servers) -To $(ConvertTo-StringSingleQuotedArrayLiteralTDO $To) -From $(ConvertTo-StringSingleQuotedArrayLiteralTDO $From)"
+    Demo building scheduled task Command parameter
+    .LINK
+    https://github.com/tostka/verb-io/
+    .LINK
+    https://github.com/BeatBrunner/PowerShell-Toolbox-Public/blob/main/Exchange/Oct-Win-Update-Check/README.en.md
+    #>
+    [CmdletBinding()]
+    [Alias('ConvertTo-Literal','ConvertTo-LiteralTDO')]
+    Param(
+        [Parameter(Mandatory = $True, HelpMessage = 'Value (coerced to string) to be converted to a PowerShell literal enclosed in single quotes')]
+            [string[]]$Value
+    ) ;        
+        ($Value | ForEach-Object { "'" + ($_ -replace "'", "''") + "'" }) -join ',' | write-output ;         
+}
+
+#*------^ ConvertTo-StringSingleQuotedArrayLiteralTDO.ps1 ^------
 
 
 #*------v ConvertTo-UncPath.ps1 v------
@@ -7329,7 +7379,7 @@ function dump-Shortcuts {
     * 10:35 AM 2/21/2022 CBH example ps> adds 
     * 10:21 AM 3/11/2020 recoded again, renamed Summarize-Shortcuts -> dump-Shortcuts, added -xml/-csv/-json export, quicklaunch param, and verbose support, -Path defaults to desktop 
     8:29 AM 4/28/2016 rewrote and expanded, based on MattG's orig concept
-    20.3.12-13 18:38:52 MattG posted version
+    2013-02-13 18:38:52 MattG posted version
     .DESCRIPTION
     .PARAMETER Path
     Path [c:\path-to\]
@@ -8626,7 +8676,7 @@ function get-ColorNames {
 	Author      : Todd Kadrie
 	Website     : http://www.toddomation.com
 	Twitter     : @tostka / http://twitter.com/tostka
-	CreatedDate : 20.3.11-30
+	CreatedDate : 2023-01-30
 	FileName    : get-ColorNames.ps1
 	License     : MIT License
 	Copyright   : (c) 2023 Todd Kadrie
@@ -10120,7 +10170,7 @@ Function Get-FsoShortName {
     PS> $blah | get-fsoshortname ;
     Resolve path specification(s) into ShortNames
     .LINK
-    https://blogs.technet.microsoft.com/heyscriptingguy/20.3.18/01/use-powershell-to-display-short-file-and-folder-names/
+    https://blogs.technet.microsoft.com/heyscriptingguy/2013/08/01/use-powershell-to-display-short-file-and-folder-names/
     #>
     BEGIN { $fso = New-Object -ComObject Scripting.FileSystemObject } ;
     PROCESS {
@@ -10172,7 +10222,7 @@ Function Get-FsoShortPath {
     $blah | get-fsoshortname ;
     Resolve path specification(s) into ShortPaths
     .LINK
-    https://blogs.technet.microsoft.com/heyscriptingguy/20.3.18/01/use-powershell-to-display-short-file-and-folder-names/
+    https://blogs.technet.microsoft.com/heyscriptingguy/2013/08/01/use-powershell-to-display-short-file-and-folder-names/
     *---^ END Comment-based Help  ^--- #>
         BEGIN { $fso = New-Object -ComObject Scripting.FileSystemObject } ;
         PROCESS {
@@ -10261,7 +10311,7 @@ function get-HostIndent {
     Author      : Todd Kadrie
     Website     : http://www.toddomation.com
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 20.3.11-12
+    CreatedDate : 2023-01-12
     FileName    : get-HostIndent.ps1
     License     : MIT License
     Copyright   : (c) 2022 Todd Kadrie
@@ -14957,7 +15007,7 @@ function pop-HostIndent {
     Author      : Todd Kadrie
     Website     : http://www.toddomation.com
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 20.3.11-12
+    CreatedDate : 2023-01-12
     FileName    : pop-HostIndent.ps1
     License     : MIT License
     Copyright   : (c) 2022 Todd Kadrie
@@ -15226,7 +15276,7 @@ function push-HostIndent {
     Author      : Todd Kadrie
     Website     : http://www.toddomation.com
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 20.3.11-12
+    CreatedDate : 2023-01-12
     FileName    : push-HostIndent.ps1
     License     : MIT License
     Copyright   : (c) 2022 Todd Kadrie
@@ -17362,120 +17412,121 @@ function Remove-AliasTDO {
 
 #*------v Remove-AuthenticodeSignature.ps1 v------
 function Remove-AuthenticodeSignature {
-    <#
-    .SYNOPSIS
-    Remove-AuthenticodeSignature - removes an Authenticode signature from any file that supports Subject Interface Package (SIP).
-    .NOTES
-    Version     : 1.0.0
-    Author: Todd Kadrie
-    Website     :	https://www.toddomation.com
-    Twitter     :	@tostka / http://twitter.com/tostka
-    CreatedDate : 2020-04-17
-    FileName    : Remove-AuthenticodeSignature.ps1
-    License     : MIT License
-    Copyright   : (c) 2022 Todd Kadrie
-    Github      : https://github.com/tostka
-    Tags        : Powershell,Certificate,Developoment
-    AddedCredit : Adrian Rodriguez
-    AddedWebsite:	https://psrdrgz.github.io/RemoveAuthenticodeSignature/
-    AddedTwitter:	@psrdgz
-    REVISIONS   :
-    * 10:39 AM 5/13/2022 removed 'requires -modules', to fix nesting limit error loading verb-io
-    * 9:56 AM 5/12/2022 add: incrementing counter
-    * 4:54 PM 5/3/2022 init vers
-    .PARAMETER Path
-    file name(s) to appl authenticode signature into.
-    .INPUTS
-    system.io.fileinfo[]
-    .DESCRIPTION
-    Remove-AuthenticodeSignature - removes an Authenticode signature from any file that supports Subject Interface Package (SIP).
-    .EXAMPLE
-      get-childitem *.ps1,*.psm1,*.psd1,*.psd1,*.ps1xml | Get-AuthenticodeSignature | ? {($_.status -eq 'Valid')} | remove-AuthenticodeSignature
-      Remove sigs on all ps files with valid sigs (for ps, it's: ps1, psm1, psd1, dll, exe, and ps1xml files)
-    .EXAMPLE
-    Remove-AuthenticodeSignature C:\usr\work\lync\scripts\enable-luser.ps1
-    Parameter removal
-    .EXAMPLE
-    get-childitem c:\usr\local\bin\*.ps1 | Remove-AuthenticodeSignature
-    Pipeline example
-    #>
-    [CmdletBinding()]
-    ###[Alias('Alias','Alias2')]
-    Param(
-        [Parameter(Mandatory = $False,Position = 0,ValueFromPipeline = $True,ValueFromPipelineByPropertyName = $True, HelpMessage = 'Files to have signature removed [-file c:\pathto\script.ps1]')]
-        [Alias('PsPath','File')]
-        [system.io.fileinfo[]]$Path,
-        [Parameter(HelpMessage = "Whatif Flag  [-whatIf]")]
-        [switch] $whatIf
-    ) ;
-    BEGIN {
-        $rgxSignFiles='\.(CAT|MSI|JAR,OCX|PS1|PSM1|PSD1|PS1XML|PSC1|MSP|CMD|BAT|VBS)$' ;
-        $rgxSigStart = '^#\sSIG\s#\sBegin\ssignature\sblock' ;
-        $rgxSigEnd = '^#\sSIG\s#\sEnd\ssignature\sblock' ;
-        $verbose = ($VerbosePreference -eq "Continue") ;
-    } ;
-    PROCESS {
-        $ttl = ($Path|measure).count ; $proc=0 ; 
-        $Path | ForEach-Object -Process {
-            $proc++ ; 
-            $Item = $_ ; 
-			If($Item.Extension -match $rgxSignFiles){
-                # sls for sig marker, (plan to dump large numbers at it from modules, to strip sigs, when rebuilding into monolithic .psm1s)
-                if(select-string -Path  $Item -Pattern $rgxSigStart){
-                    $smsg = "(($($proc)/$($ttl)):Remove-Sig:$($Item.FullName))" ;
-                    if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
-                    else{ write-host -foregroundcolor green "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
+            <#
+            .SYNOPSIS
+            Remove-AuthenticodeSignature - removes an Authenticode signature from any file that supports Subject Interface Package (SIP).
+            .NOTES
+            Version     : 1.0.0
+            Author: Todd Kadrie
+            Website     :	https://www.toddomation.com
+            Twitter     :	@tostka / http://twitter.com/tostka
+            CreatedDate : 2020-04-17
+            FileName    : Remove-AuthenticodeSignature.ps1
+            License     : MIT License
+            Copyright   : (c) 2022 Todd Kadrie
+            Github      : https://github.com/tostka
+            Tags        : Powershell,Certificate,Developoment
+            AddedCredit : Adrian Rodriguez
+            AddedWebsite:	https://psrdrgz.github.io/RemoveAuthenticodeSignature/
+            AddedTwitter:	@psrdgz
+            REVISIONS   :
+            * 9:34 AM 11/25/2026 added regions
+            * 10:39 AM 5/13/2022 removed 'requires -modules', to fix nesting limit error loading verb-io
+            * 9:56 AM 5/12/2022 add: incrementing counter
+            * 4:54 PM 5/3/2022 init vers
+            .PARAMETER Path
+            file name(s) to appl authenticode signature into.
+            .INPUTS
+            system.io.fileinfo[]
+            .DESCRIPTION
+            Remove-AuthenticodeSignature - removes an Authenticode signature from any file that supports Subject Interface Package (SIP).
+            .EXAMPLE
+              get-childitem *.ps1,*.psm1,*.psd1,*.psd1,*.ps1xml | Get-AuthenticodeSignature | ? {($_.status -eq 'Valid')} | remove-AuthenticodeSignature
+              Remove sigs on all ps files with valid sigs (for ps, it's: ps1, psm1, psd1, dll, exe, and ps1xml files)
+            .EXAMPLE
+            Remove-AuthenticodeSignature C:\usr\work\lync\scripts\enable-luser.ps1
+            Parameter removal
+            .EXAMPLE
+            get-childitem c:\usr\local\bin\*.ps1 | Remove-AuthenticodeSignature
+            Pipeline example
+            #>
+            [CmdletBinding()]
+            ###[Alias('Alias','Alias2')]
+            Param(
+                [Parameter(Mandatory = $False,Position = 0,ValueFromPipeline = $True,ValueFromPipelineByPropertyName = $True, HelpMessage = 'Files to have signature removed [-file c:\pathto\script.ps1]')]
+                [Alias('PsPath','File')]
+                [system.io.fileinfo[]]$Path,
+                [Parameter(HelpMessage = "Whatif Flag  [-whatIf]")]
+                [switch] $whatIf
+            ) ;
+            BEGIN {
+                $rgxSignFiles='\.(CAT|MSI|JAR,OCX|PS1|PSM1|PSD1|PS1XML|PSC1|MSP|CMD|BAT|VBS)$' ;
+                $rgxSigStart = '^#\sSIG\s#\sBegin\ssignature\sblock' ;
+                $rgxSigEnd = '^#\sSIG\s#\sEnd\ssignature\sblock' ;
+                $verbose = ($VerbosePreference -eq "Continue") ;
+            } ;
+            PROCESS {
+                $ttl = ($Path|measure).count ; $proc=0 ; 
+                $Path | ForEach-Object -Process {
+                    $proc++ ; 
+                    $Item = $_ ; 
+              If($Item.Extension -match $rgxSignFiles){
+                        # sls for sig marker, (plan to dump large numbers at it from modules, to strip sigs, when rebuilding into monolithic .psm1s)
+                        if(select-string -Path  $Item -Pattern $rgxSigStart){
+                            $smsg = "(($($proc)/$($ttl)):Remove-Sig:$($Item.FullName))" ;
+                            if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
+                            else{ write-host -foregroundcolor green "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
 
-                    Try{
-                        $rawSourceLines = get-content -path $Item.FullName -ErrorAction Stop ;
-                        $SrcLineTtl = ($rawSourceLines | Measure-Object).count ;
-                        $sigOpenLn = ($rawSourceLines | select-string -Pattern $rgxSigStart).linenumber ;
-                        $sigCloseLn = ($rawSourceLines | select-string -Pattern $rgxSigEnd).linenumber ;
-                        if(!$sigOpenLn){$sigCloseLn = 0 } ;
-                        $updatedContent = @() ; $DropContent=@() ;
-                        $updatedContent = $rawSourceLines[0..($sigOpenLn-2)] |out-string ;
-                        #$DropContent = $rawsourcelines[$sigOpenLn..$sigCloseLn] |out-string ;
+                            Try{
+                                $rawSourceLines = get-content -path $Item.FullName -ErrorAction Stop ;
+                                $SrcLineTtl = ($rawSourceLines | Measure-Object).count ;
+                                $sigOpenLn = ($rawSourceLines | select-string -Pattern $rgxSigStart).linenumber ;
+                                $sigCloseLn = ($rawSourceLines | select-string -Pattern $rgxSigEnd).linenumber ;
+                                if(!$sigOpenLn){$sigCloseLn = 0 } ;
+                                $updatedContent = @() ; $DropContent=@() ;
+                                $updatedContent = $rawSourceLines[0..($sigOpenLn-2)] |out-string ;
+                                #$DropContent = $rawsourcelines[$sigOpenLn..$sigCloseLn] |out-string ;
 
-                        if(get-command set-ContentFixEncoding){
-                            $pltSCFE=[ordered]@{  Path =$Item.FullName  ;  Value = $updatedContent ;  verbose =$($verbose) ;  errorAction = 'STOP' ;  whatif=$($whatif) } ; 
-                            $smsg = "($($proc)/$($ttl)):Set-ContentFixEncoding  w`n$(($pltSCFE|out-string).trim())" ; 
+                                if(get-command set-ContentFixEncoding){
+                                    $pltSCFE=[ordered]@{  Path =$Item.FullName  ;  Value = $updatedContent ;  verbose =$($verbose) ;  errorAction = 'STOP' ;  whatif=$($whatif) } ; 
+                                    $smsg = "($($proc)/$($ttl)):Set-ContentFixEncoding  w`n$(($pltSCFE|out-string).trim())" ; 
+                                    if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
+                                    else{ write-verbose "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
+                                    Set-ContentFixEncoding @pltSCFE ; 
+                                } else { 
+                                    # encoding mgmt/coerce
+                                    $enc=$null ; $enc=get-FileEncoding -path $Item.FullName ;
+                                    if($enc -eq 'ASCII') {
+                                        $enc = 'UTF8' ;
+                                        $smsg = "(($($proc)/$($ttl)):ASCI encoding detected, converting to UTF8)" ;
+                                        if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
+                                        else{ write-verbose "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
+                                    } ; # force damaged/ascii to UTF8
+                                    $pltSetCon=[ordered]@{ Path=$Item.FullName ; whatif=$($whatif) ;  } ;
+                                    if($enc){$pltSetCon.add('encoding',$enc) } ;
+                                    Set-Content @pltSetCon -Value $updatedContent ;
+                                } ; 
+                            }Catch{
+                                #Write-Error -Message $_.Exception.Message ;
+                                $ErrTrapd=$Error[0] ;
+                                $smsg = "$('*'*5)`nFailed processing $($ErrTrapd.Exception.ItemName). `nError Message: $($ErrTrapd.Exception.Message)`nError Details: `n$(($ErrTrapd|out-string).trim())`n$('-'*5)" ;
+                                if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level WARN } #Error|Warn|Debug 
+                                else{ write-warning "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ;
+                                #-=-record a STATUSWARN=-=-=-=-=-=-=
+                                $statusdelta = ";WARN"; # CHANGE|INCOMPLETE|ERROR|WARN|FAIL ;
+                                if(gv passstatus -scope Script -ea 0){$script:PassStatus += $statusdelta } ;
+                                if(gv -Name PassStatus_$($tenorg) -scope Script -ea 0){set-Variable -Name PassStatus_$($tenorg) -scope Script -Value ((get-Variable -Name PassStatus_$($tenorg)).value + $statusdelta)} ; 
+                                Break #Opts: STOP(debug)|EXIT(close)|CONTINUE(move on in loop cycle)|BREAK(exit loop iteration)|THROW $_/'CustomMsg'(end script with Err output)
+                            } ;
+                        } else { 
+                            $smsg = "(($($proc)/$($ttl)):$($item):has no existing Authenticode signature)" ; 
                             if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
                             else{ write-verbose "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
-                            Set-ContentFixEncoding @pltSCFE ; 
-                        } else { 
-                            # encoding mgmt/coerce
-                            $enc=$null ; $enc=get-FileEncoding -path $Item.FullName ;
-                            if($enc -eq 'ASCII') {
-                                $enc = 'UTF8' ;
-                                $smsg = "(($($proc)/$($ttl)):ASCI encoding detected, converting to UTF8)" ;
-                                if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
-                                else{ write-verbose "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
-                            } ; # force damaged/ascii to UTF8
-                            $pltSetCon=[ordered]@{ Path=$Item.FullName ; whatif=$($whatif) ;  } ;
-                            if($enc){$pltSetCon.add('encoding',$enc) } ;
-                            Set-Content @pltSetCon -Value $updatedContent ;
-                        } ; 
-                    }Catch{
-                        #Write-Error -Message $_.Exception.Message ;
-                        $ErrTrapd=$Error[0] ;
-                        $smsg = "$('*'*5)`nFailed processing $($ErrTrapd.Exception.ItemName). `nError Message: $($ErrTrapd.Exception.Message)`nError Details: `n$(($ErrTrapd|out-string).trim())`n$('-'*5)" ;
-                        if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level WARN } #Error|Warn|Debug 
-                        else{ write-warning "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ;
-                        #-=-record a STATUSWARN=-=-=-=-=-=-=
-                        $statusdelta = ";WARN"; # CHANGE|INCOMPLETE|ERROR|WARN|FAIL ;
-                        if(gv passstatus -scope Script -ea 0){$script:PassStatus += $statusdelta } ;
-                        if(gv -Name PassStatus_$($tenorg) -scope Script -ea 0){set-Variable -Name PassStatus_$($tenorg) -scope Script -Value ((get-Variable -Name PassStatus_$($tenorg)).value + $statusdelta)} ; 
-                        Break #Opts: STOP(debug)|EXIT(close)|CONTINUE(move on in loop cycle)|BREAK(exit loop iteration)|THROW $_/'CustomMsg'(end script with Err output)
+                        };
                     } ;
-                } else { 
-                    $smsg = "(($($proc)/$($ttl)):$($item):has no existing Authenticode signature)" ; 
-                    if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
-                    else{ write-verbose "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
-                };
-            } ;
-        } # loop-E
-    } # Proc-E
-}
+                } # loop-E
+            } # Proc-E
+        }
 
 #*------^ Remove-AuthenticodeSignature.ps1 ^------
 
@@ -19540,7 +19591,7 @@ function reset-HostIndent {
     Author      : Todd Kadrie
     Website     : http://www.toddomation.com
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 20.3.11-12
+    CreatedDate : 2023-01-12
     FileName    : reset-HostIndent.ps1
     License     : MIT License
     Copyright   : (c) 2022 Todd Kadrie
@@ -20851,7 +20902,7 @@ function search-Excel{
     Author      : Todd Kadrie
     Website     : http://www.toddomation.com
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 20.3.16-16
+    CreatedDate : 2023-06-16
     FileName    : search-Excel.ps1
     License     : MIT License
     Copyright   : (c) 2023 Todd Kadrie
@@ -21315,6 +21366,7 @@ function set-AuthenticodeSignatureTDO {
     Github      : https://github.com/tostka/verb-io
     Tags        : Powershell,Authenticode,Signature,CodeSigning,Developoment
     REVISIONS   :
+    * 9:51 AM 11/25/2026 added -Force param, and remove-authenticodesignature() fallback copy; added verbose to calls (only works with non-xml files)
     * 11:41 AM 5/5/2026 added demo for signing module code
     * 8:57 AM 8/22/2024 Make it ones fully tooled up solution for all code signing; ren to proper verb set-AuthenticodeSignatureTDO() -> set-AuthenticodeSignatureTDO set orig as alias; added call to new Test-CertificateTDO; add test Authenticode prior to signing; 
     10:45 AM 10/14/2020 added cert hunting into cert:\LocalMachine\my -codesigning as well as currentuser
@@ -21326,6 +21378,8 @@ function set-AuthenticodeSignatureTDO {
     10:01 AM 12/30/2014
     .PARAMETER file
     file name(s) to appl authenticode signature into.
+    .PARAMETER Force
+    Force (force updates signature: removes and re-adds from scratch)[-force]
     .PARAMETER whatIf
     Whatif Flag  [-whatIf]
     .INPUTS
@@ -21367,7 +21421,9 @@ function set-AuthenticodeSignatureTDO {
     [Alias('sign-file')]
     Param(
         [Parameter(Mandatory = $True, ValueFromPipeline = $True, HelpMessage = 'What file(s) would you like to sign?')]
-            [system.io.fileinfo[]]$file, 
+            [system.io.fileinfo[]]$file,
+        [Parameter(HelpMessage="Force (force updates signature: removes and re-adds from scratch)[-force]")]
+        [switch]$Force,
         [Parameter(HelpMessage = "Whatif Flag  [-whatIf]")]
             [switch] $whatIf
     ) ;
@@ -21961,6 +22017,127 @@ function set-AuthenticodeSignatureTDO {
         }
         #endregion TEST_XMLSIGNATURETDO ; #*------^ END Test-XmlSignatureTDO ^------
 
+        #region REMOVE_AUTHENTICODESIGNATURE ; #*------v Remove-AuthenticodeSignature v------
+        if(-not(get-command Remove-AuthenticodeSignature -ea 0)){
+            function Remove-AuthenticodeSignature {
+                <#
+                .SYNOPSIS
+                Remove-AuthenticodeSignature - removes an Authenticode signature from any file that supports Subject Interface Package (SIP).
+                .NOTES
+                Version     : 1.0.0
+                Author: Todd Kadrie
+                Website     :	https://www.toddomation.com
+                Twitter     :	@tostka / http://twitter.com/tostka
+                CreatedDate : 2020-04-17
+                FileName    : Remove-AuthenticodeSignature.ps1
+                License     : MIT License
+                Copyright   : (c) 2022 Todd Kadrie
+                Github      : https://github.com/tostka
+                Tags        : Powershell,Certificate,Developoment
+                AddedCredit : Adrian Rodriguez
+                AddedWebsite:	https://psrdrgz.github.io/RemoveAuthenticodeSignature/
+                AddedTwitter:	@psrdgz
+                REVISIONS   :
+                * 9:35 AM 11/25/2026 added regions
+                * 10:39 AM 5/13/2022 removed 'requires -modules', to fix nesting limit error loading verb-io
+                * 9:56 AM 5/12/2022 add: incrementing counter
+                * 4:54 PM 5/3/2022 init vers
+                .PARAMETER Path
+                file name(s) to appl authenticode signature into.
+                .INPUTS
+                system.io.fileinfo[]
+                .DESCRIPTION
+                Remove-AuthenticodeSignature - removes an Authenticode signature from any file that supports Subject Interface Package (SIP).
+                .EXAMPLE
+                  get-childitem *.ps1,*.psm1,*.psd1,*.psd1,*.ps1xml | Get-AuthenticodeSignature | ? {($_.status -eq 'Valid')} | remove-AuthenticodeSignature
+                  Remove sigs on all ps files with valid sigs (for ps, it's: ps1, psm1, psd1, dll, exe, and ps1xml files)
+                .EXAMPLE
+                Remove-AuthenticodeSignature C:\usr\work\lync\scripts\enable-luser.ps1
+                Parameter removal
+                .EXAMPLE
+                get-childitem c:\usr\local\bin\*.ps1 | Remove-AuthenticodeSignature
+                Pipeline example
+                #>
+                [CmdletBinding()]
+                ###[Alias('Alias','Alias2')]
+                Param(
+                    [Parameter(Mandatory = $False,Position = 0,ValueFromPipeline = $True,ValueFromPipelineByPropertyName = $True, HelpMessage = 'Files to have signature removed [-file c:\pathto\script.ps1]')]
+                    [Alias('PsPath','File')]
+                    [system.io.fileinfo[]]$Path,
+                    [Parameter(HelpMessage = "Whatif Flag  [-whatIf]")]
+                    [switch] $whatIf
+                ) ;
+                BEGIN {
+                    $rgxSignFiles='\.(CAT|MSI|JAR,OCX|PS1|PSM1|PSD1|PS1XML|PSC1|MSP|CMD|BAT|VBS)$' ;
+                    $rgxSigStart = '^#\sSIG\s#\sBegin\ssignature\sblock' ;
+                    $rgxSigEnd = '^#\sSIG\s#\sEnd\ssignature\sblock' ;
+                    $verbose = ($VerbosePreference -eq "Continue") ;
+                } ;
+                PROCESS {
+                    $ttl = ($Path|measure).count ; $proc=0 ; 
+                    $Path | ForEach-Object -Process {
+                        $proc++ ; 
+                        $Item = $_ ; 
+			            If($Item.Extension -match $rgxSignFiles){
+                            # sls for sig marker, (plan to dump large numbers at it from modules, to strip sigs, when rebuilding into monolithic .psm1s)
+                            if(select-string -Path  $Item -Pattern $rgxSigStart){
+                                $smsg = "(($($proc)/$($ttl)):Remove-Sig:$($Item.FullName))" ;
+                                if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
+                                else{ write-host -foregroundcolor green "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
+
+                                Try{
+                                    $rawSourceLines = get-content -path $Item.FullName -ErrorAction Stop ;
+                                    $SrcLineTtl = ($rawSourceLines | Measure-Object).count ;
+                                    $sigOpenLn = ($rawSourceLines | select-string -Pattern $rgxSigStart).linenumber ;
+                                    $sigCloseLn = ($rawSourceLines | select-string -Pattern $rgxSigEnd).linenumber ;
+                                    if(!$sigOpenLn){$sigCloseLn = 0 } ;
+                                    $updatedContent = @() ; $DropContent=@() ;
+                                    $updatedContent = $rawSourceLines[0..($sigOpenLn-2)] |out-string ;
+                                    #$DropContent = $rawsourcelines[$sigOpenLn..$sigCloseLn] |out-string ;
+
+                                    if(get-command set-ContentFixEncoding){
+                                        $pltSCFE=[ordered]@{  Path =$Item.FullName  ;  Value = $updatedContent ;  verbose =$($verbose) ;  errorAction = 'STOP' ;  whatif=$($whatif) } ; 
+                                        $smsg = "($($proc)/$($ttl)):Set-ContentFixEncoding  w`n$(($pltSCFE|out-string).trim())" ; 
+                                        if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
+                                        else{ write-verbose "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
+                                        Set-ContentFixEncoding @pltSCFE ; 
+                                    } else { 
+                                        # encoding mgmt/coerce
+                                        $enc=$null ; $enc=get-FileEncoding -path $Item.FullName ;
+                                        if($enc -eq 'ASCII') {
+                                            $enc = 'UTF8' ;
+                                            $smsg = "(($($proc)/$($ttl)):ASCI encoding detected, converting to UTF8)" ;
+                                            if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
+                                            else{ write-verbose "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
+                                        } ; # force damaged/ascii to UTF8
+                                        $pltSetCon=[ordered]@{ Path=$Item.FullName ; whatif=$($whatif) ;  } ;
+                                        if($enc){$pltSetCon.add('encoding',$enc) } ;
+                                        Set-Content @pltSetCon -Value $updatedContent ;
+                                    } ; 
+                                }Catch{
+                                    #Write-Error -Message $_.Exception.Message ;
+                                    $ErrTrapd=$Error[0] ;
+                                    $smsg = "$('*'*5)`nFailed processing $($ErrTrapd.Exception.ItemName). `nError Message: $($ErrTrapd.Exception.Message)`nError Details: `n$(($ErrTrapd|out-string).trim())`n$('-'*5)" ;
+                                    if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level WARN } #Error|Warn|Debug 
+                                    else{ write-warning "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ;
+                                    #-=-record a STATUSWARN=-=-=-=-=-=-=
+                                    $statusdelta = ";WARN"; # CHANGE|INCOMPLETE|ERROR|WARN|FAIL ;
+                                    if(gv passstatus -scope Script -ea 0){$script:PassStatus += $statusdelta } ;
+                                    if(gv -Name PassStatus_$($tenorg) -scope Script -ea 0){set-Variable -Name PassStatus_$($tenorg) -scope Script -Value ((get-Variable -Name PassStatus_$($tenorg)).value + $statusdelta)} ; 
+                                    Break #Opts: STOP(debug)|EXIT(close)|CONTINUE(move on in loop cycle)|BREAK(exit loop iteration)|THROW $_/'CustomMsg'(end script with Err output)
+                                } ;
+                            } else { 
+                                $smsg = "(($($proc)/$($ttl)):$($item):has no existing Authenticode signature)" ; 
+                                if($verbose){ if ($logging) { Write-Log -LogContent $smsg -Path $logfile -useHost -Level Info }
+                                else{ write-verbose "$((get-date).ToString('HH:mm:ss')):$($smsg)" } ; } ;
+                            };
+                        } ;
+                    } # loop-E
+                } # Proc-E
+            } ;
+        }
+        #endregion REMOVE_AUTHENTICODESIGNATURE ; #*------^ END Remove-AuthenticodeSignature ^------
+
         #endregion FUNCTIONS_INTERNAL ; #*======^ END FUNCTIONS_INTERNAL ^====== 
 
         $error.clear() ;
@@ -22014,16 +22191,22 @@ function set-AuthenticodeSignatureTDO {
                 #if($file.Extension -match '\.(xml|psxml'){
                 if($f.Extension -match '\.(xml|psxml)'){
                     write-host ".xml file detected: Not supported by set|get-AuthenticodeSignature, requires different signature approach: using verb-io\sign-xmlTDO() & Test-XmlSignatureTDO" ; 
-                    if (-not ((Test-XmlSignatureTDO -XmlPath $f.fullname).status -eq 'Valid') ){
+                    if (-not ((Test-XmlSignatureTDO -XmlPath $f.fullname -Verbose:($VerbosePreference -eq 'Continue') ).status -eq 'Valid') ){
                         #$oRet = Set-AuthenticodeSignature -filepath $f -Certificate $cert -whatif:$($whatif) ;
                         # $signedfile = sign-xmlTDO -XmlPath 'C:\sc\powershell\PSScripts\build\cert\certsigningfiles-spec.xml' -certificate $cert -verbose ;
-                        $oRet = sign-xmlTDO -XmlPath $f -Certificate $cert -whatif:$($whatif) ;
+                        $oRet = sign-xmlTDO -XmlPath $f -Certificate $cert -whatif:$($whatif) -Verbose:($VerbosePreference -eq 'Continue') ;
                     }else{
                         write-host "($($f.fullname) has a valid existing AuthenticodeSignature, skipping)" ; 
                     } ; 
                 }else{
-                    if (-not ((Get-AuthenticodeSignature -FilePath $f.fullname).status -eq 'Valid') ){
-                        $oRet = Set-AuthenticodeSignature -filepath $f -Certificate $cert -whatif:$($whatif) ;
+                    if($force){
+                        $smsg = "-force: removing and re-adding signgure, if present" ; 
+                        write-WARNING "$((get-date).ToString('HH:mm:ss')):$($smsg)" ; 
+                        #Get-AuthenticodeSignature -FilePath $f -Verbose:($VerbosePreference -eq 'Continue')| ? {($_.status -eq 'Valid')} | remove-AuthenticodeSignature -Verbose:($VerbosePreference -eq 'Continue') ; 
+                        remove-AuthenticodeSignature -Path $f -Verbose:($VerbosePreference -eq 'Continue') ;  
+                    }
+                    if (-not ((Get-AuthenticodeSignature -FilePath $f.fullname -Verbose:($VerbosePreference -eq 'Continue')).status -eq 'Valid') ){
+                        $oRet = Set-AuthenticodeSignature -filepath $f -Certificate $cert -whatif:$($whatif) -Verbose:($VerbosePreference -eq 'Continue') ;
                     }else{
                         write-host "($($f.fullname) has a valid existing AuthenticodeSignature, skipping)" ; 
                     } ; 
@@ -22587,7 +22770,7 @@ function set-HostIndent {
     Author      : Todd Kadrie
     Website     : http://www.toddomation.com
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 20.3.11-12
+    CreatedDate : 2023-01-12
     FileName    : set-HostIndent.ps1
     License     : MIT License
     Copyright   : (c) 2022 Todd Kadrie
@@ -24021,6 +24204,7 @@ function test-AuthenticodeSignatureTDO {
     Github      : https://github.com/tostka/verb-io
     Tags        : Powershell,Authenticode,Signature,CodeSigning,Developoment
     REVISIONS   :
+    * 10:18 AM 11/25/2026 fix/rem spurious sign-file alias
     * 1:24 PM 11/5/2026 reworked fail logic to skip throw (which can't be properly caught for handling)
     * 12:55 PM 11/4/2026 fixed typo in rgx match
     * 9:05 AM 10/15/2026 init
@@ -24062,7 +24246,7 @@ function test-AuthenticodeSignatureTDO {
     Demo signing all suitable files in a monolithic all-in-one module (postfilter excludes include dir files encapsulated in the signed main .psm1 file)
     #>
     [CmdletBinding()]
-    [Alias('sign-file')]
+    ##[Alias('sign-file')]
     Param(
         [Parameter(Mandatory = $True, ValueFromPipeline = $True, HelpMessage = 'What file(s) would you like to sign?')]
             [system.io.fileinfo[]]$file, 
@@ -24799,7 +24983,7 @@ function test-IsLink{
     Author      : Todd Kadrie
     Website     : http://www.toddomation.com
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 20.3.16-16
+    CreatedDate : 2023-06-16
     FileName    : test-IsLink.ps1
     License     : MIT License
     Copyright   : (c) 2023 Todd Kadrie
@@ -26719,7 +26903,7 @@ function unless {
     unless() - Parameter validation friendly fail msgs func
     .NOTES
     Author: Karl Prosser
-    Website:	https://powershell.org/wp/20.3.15/21/validatescript-for-beginners/
+    Website:	https://powershell.org/wp/2013/05/21/validatescript-for-beginners/
 
     REVISIONS   :
     * 10:35 AM 2/21/2022 CBH example ps> adds 
@@ -26752,7 +26936,7 @@ function unless {
       ) ;
       Using the unless function call, with the validation expression, and a pre-specified friendly failure message.
     .LINK
-    https://powershell.org/wp/20.3.15/21/validatescript-for-beginners/
+    https://powershell.org/wp/2013/05/21/validatescript-for-beginners/
     #>
 
     [cmdletbinding()]
@@ -26778,7 +26962,7 @@ function write-hostCallOutTDO {
     Author      : Todd Kadrie
     Website     : http://www.toddomation.com
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 20.3.11-12
+    CreatedDate : 2023-01-12
     FileName    : write-hostCallOutTDO.ps1
     License     : MIT License
     Copyright   : (c) 2022 Todd Kadrie
@@ -27561,7 +27745,7 @@ function write-HostIndent {
     Author      : Todd Kadrie
     Website     : http://www.toddomation.com
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 20.3.11-12
+    CreatedDate : 2023-01-12
     FileName    : write-HostIndent.ps1
     License     : MIT License
     Copyright   : (c) 2022 Todd Kadrie
@@ -27905,7 +28089,7 @@ function Write-ProgressHelper {
 
 #*======^ END FUNCTIONS ^======
 
-Export-ModuleMember -Function Add-ContentFixEncoding,Add-DirectoryWatch,Add-PSTitleBar,Authenticate-File,backup-FileTDO,block-fileTDO,clear-HostIndent,Close-IfAlreadyRunning,Compare-ObjectsSideBySide,Compare-ObjectsSideBySide3,Compare-ObjectsSideBySide4,Compress-ArchiveFile,convert-BinaryToDecimalStorageUnits,convert-ColorHexCodeToWindowsMediaColorsName,Convert-CustomObjectToXml,convert-DehydratedBytesToGB,convert-DehydratedBytesToMB,Convert-FileEncoding,ConvertFrom-CanonicalOU,ConvertFrom-CanonicalUser,ConvertFrom-CmdList,ConvertFrom-DN,ConvertFrom-IniFile,convertFrom-JsonSmart,convertFrom-MarkdownTable,ConvertFrom-SourceTable,Null,True,False,_debug-Column,_mask,_slice,_typeName,_errorRecord,ConvertFrom-UncPath,convert-HelpToMarkdown,_encodePartOfHtml,_getCode,_getRemark,Convert-NumbertoWords,_convert-3DigitNumberToWords,_convert-DecimalDigitToWord,_format-NumberWithCommas,Convert-Iso8601ToTraceDate,Parse-UtcBracketedTimestamp,Convert-TimeToIso8601DateString,Parse-UtcBracketedTimestamp,ConvertTo-HashIndexed,convertTo-MarkdownTable,convertTo-Object,ConvertTo-SRT,ConvertTo-UncPath,Out-WpfGridTDO,New-RunspaceCleanupJob,_refresh,convert-VideoToMp3,Remove-InvalidFileNameCharsTDO,Remove-Chars,copy-Profile,copy-ProfileTDO,Count-Object,Create-ScheduledTaskLegacy,dump-Shortcuts,Echo-Finish,Echo-ScriptEnd,Echo-Start,Expand-ArchiveFile,Expand-ISOFileTDO,extract-Icon,Find-LockedFileProcess,Format-Json,format-NumberWithCommas,get-AliasDefinition,Get-ArchiveFileContents,Get-AverageItems,get-colorcombo,get-ColorNames,Get-CombinationTDO,Combination,Combination,ToString,Choose,Successor,Element,LargestV,ApplyTo2,ApplyTo,get-ConsoleText,Get-CountItems,Get-FileEncoding,Get-FileEncodingExtended,get-filesignature,Get-FileType,Get-FileVersionTDO,get-FolderEmpty,Get-FolderSize,Convert-FileSize,Get-FolderSize2,Get-FsoShortName,Get-FsoShortPath,Get-FsoTypeObj,get-HostIndent,Get-KnownFolderTDO,get-LocalDiskFreeSpaceTDO,get-LoremName,get-OSFullVersionTDO,Get-PermutationTDO,Permutation,Permutation,Successor,Factorial,ApplyTo,ToString,Get-ProductItems,get-ProfileFilesTDO,_get-BackFileFiles,get-PSBaselineAutoVariablesTDO,get-RegistryValue,get-RemainderTDO,Get-ScheduledTaskLegacy,Get-Shortcut,Get-SumItems,get-TaskReport,Get-Time,Get-TimeStamp,get-TimeStampNow,get-Uptime,get-uptimeEvent,Import-CsvFixEncoding,Invoke-DriveChkDskTDO,Invoke-Flasher,Invoke-Pause,Invoke-Pause2,Invoke-ProcessTDO,Invoke-ScriptBlock,invoke-SoundCue,Invoke-TakeownFileTDO,Invoke-TakeownFolderTDO,Invoke-TakeownRegistryTDO,Mount-MyPSDrives,mount-UnavailableMappedDrives,move-FileOnReboot,New-RandomFilename,New-RunspaceCleanupJobTDO,new-Shortcut,New-TemporaryFileTyped,out-Clipboard,Out-Excel,Out-Excel-Events,Output-XMLRendered,parse-PSTitleBar,play-beep,pop-HostIndent,Pop-LocationFirst,prompt-Continue,push-HostIndent,Read-FolderBrowserDialog,Read-Host2,Read-InputBoxChoice,Read-InputBoxChoiceHostUI,Read-InputBoxDialog,Read-InputChoiceTDO,Read-InputConsoleChoiceTDO,Read-MessageBoxDialog,read-MultiLineInputDialogAdvanced,read-MultiLineInputDialogAdvanced,Read-OpenFileDialog,Read-PasswordInputBoxDialog,rebuild-PSTitleBar,Remove-AliasTDO,Remove-AuthenticodeSignature,Remove-DirectoryWatch,Remove-InvalidFileNameCharsTDO,Remove-Chars,Remove-InvalidVariableNameChars,remove-ItemRetry,Remove-JsonComments,Remove-LinesTrailingSpaces,Remove-PSTitleBar,Remove-ScheduledTaskLegacy,remove-UnneededFileVariants,repair-FileEncodingTDO,Read-InputChoiceTDO,repair-FileEncodingMixed,Repair-VolumeTDO,replace-PSTitleBarText,reset-ConsoleColors,reset-HostIndent,Resize-ImageTDO,resolve-EnvironmentTDO,restore-FileTDO,Round-NumberTDO,Run-ScheduledTaskLegacy,Save-ConsoleOutputToClipBoard,search-Excel,select-first,Select-last,Select-StringAll,set-AuthenticodeSignatureTDO,test-CertificateTDO,_getstatus_,sign-xmlTDO,Test-XmlSignatureTDO,set-ConsoleColors,Set-ContentFixEncoding,set-FileAssociation,set-HostIndent,set-ItemReadOnlyTDO,set-PSTitleBar,Set-RegistryValue,Set-Shortcut,Shorten-Path,show-FolderTreeTDO,Show-MsgBox,show-TrayTipTDO,start-sleepcountdown,Stop-BackgroundJobsTDO,stop-driveburn,test-AuthenticodeSignatureTDO,Test-XmlSignatureTDO,Test-FileBlockedStatusTDO,test-FileLock,test-FileSysAutomaticVariables,test-HashTDO,test-IsLink,test-isLocalPath,test-isNoProfile,test-IsUncPath,test-LineEndings,test-MediaFile,test-MissingMediaSummary,test-ModulesAvailable,Test-PendingRebootTDO,Test-RegistryKey,Test-RegistryValue,Test-RegistryValueNotNull,test-PSTitleBar,Test-RegistryKey,Test-RegistryValue,Test-RegistryValueNotNull,Touch-File,trim-FileList,unless,write-hostCallOutTDO,write-hostColorMatch,write-HostIndent,Write-ProgressHelper -Alias *
+Export-ModuleMember -Function Add-ContentFixEncoding,Add-DirectoryWatch,Add-PSTitleBar,Authenticate-File,backup-FileTDO,block-fileTDO,clear-HostIndent,Close-IfAlreadyRunning,Compare-ObjectsSideBySide,Compare-ObjectsSideBySide3,Compare-ObjectsSideBySide4,Compress-ArchiveFile,convert-BinaryToDecimalStorageUnits,convert-ColorHexCodeToWindowsMediaColorsName,Convert-CustomObjectToXml,convert-DehydratedBytesToGB,convert-DehydratedBytesToMB,Convert-FileEncoding,ConvertFrom-CanonicalOU,ConvertFrom-CanonicalUser,ConvertFrom-CmdList,ConvertFrom-DN,ConvertFrom-IniFile,convertFrom-JsonSmart,convertFrom-MarkdownTable,ConvertFrom-SourceTable,Null,True,False,_debug-Column,_mask,_slice,_typeName,_errorRecord,ConvertFrom-UncPath,convert-HelpToMarkdown,_encodePartOfHtml,_getCode,_getRemark,Convert-NumbertoWords,_convert-3DigitNumberToWords,_convert-DecimalDigitToWord,_format-NumberWithCommas,Convert-Iso8601ToTraceDate,Parse-UtcBracketedTimestamp,Convert-TimeToIso8601DateString,Parse-UtcBracketedTimestamp,ConvertTo-HashIndexed,convertTo-MarkdownTable,convertTo-Object,ConvertTo-SRT,ConvertTo-StringSingleQuotedArrayLiteralTDO,ConvertTo-UncPath,Out-WpfGridTDO,New-RunspaceCleanupJob,_refresh,convert-VideoToMp3,Remove-InvalidFileNameCharsTDO,Remove-Chars,copy-Profile,copy-ProfileTDO,Count-Object,Create-ScheduledTaskLegacy,dump-Shortcuts,Echo-Finish,Echo-ScriptEnd,Echo-Start,Expand-ArchiveFile,Expand-ISOFileTDO,extract-Icon,Find-LockedFileProcess,Format-Json,format-NumberWithCommas,get-AliasDefinition,Get-ArchiveFileContents,Get-AverageItems,get-colorcombo,get-ColorNames,Get-CombinationTDO,Combination,Combination,ToString,Choose,Successor,Element,LargestV,ApplyTo2,ApplyTo,get-ConsoleText,Get-CountItems,Get-FileEncoding,Get-FileEncodingExtended,get-filesignature,Get-FileType,Get-FileVersionTDO,get-FolderEmpty,Get-FolderSize,Convert-FileSize,Get-FolderSize2,Get-FsoShortName,Get-FsoShortPath,Get-FsoTypeObj,get-HostIndent,Get-KnownFolderTDO,get-LocalDiskFreeSpaceTDO,get-LoremName,get-OSFullVersionTDO,Get-PermutationTDO,Permutation,Permutation,Successor,Factorial,ApplyTo,ToString,Get-ProductItems,get-ProfileFilesTDO,_get-BackFileFiles,get-PSBaselineAutoVariablesTDO,get-RegistryValue,get-RemainderTDO,Get-ScheduledTaskLegacy,Get-Shortcut,Get-SumItems,get-TaskReport,Get-Time,Get-TimeStamp,get-TimeStampNow,get-Uptime,get-uptimeEvent,Import-CsvFixEncoding,Invoke-DriveChkDskTDO,Invoke-Flasher,Invoke-Pause,Invoke-Pause2,Invoke-ProcessTDO,Invoke-ScriptBlock,invoke-SoundCue,Invoke-TakeownFileTDO,Invoke-TakeownFolderTDO,Invoke-TakeownRegistryTDO,Mount-MyPSDrives,mount-UnavailableMappedDrives,move-FileOnReboot,New-RandomFilename,New-RunspaceCleanupJobTDO,new-Shortcut,New-TemporaryFileTyped,out-Clipboard,Out-Excel,Out-Excel-Events,Output-XMLRendered,parse-PSTitleBar,play-beep,pop-HostIndent,Pop-LocationFirst,prompt-Continue,push-HostIndent,Read-FolderBrowserDialog,Read-Host2,Read-InputBoxChoice,Read-InputBoxChoiceHostUI,Read-InputBoxDialog,Read-InputChoiceTDO,Read-InputConsoleChoiceTDO,Read-MessageBoxDialog,read-MultiLineInputDialogAdvanced,read-MultiLineInputDialogAdvanced,Read-OpenFileDialog,Read-PasswordInputBoxDialog,rebuild-PSTitleBar,Remove-AliasTDO,Remove-AuthenticodeSignature,Remove-DirectoryWatch,Remove-InvalidFileNameCharsTDO,Remove-Chars,Remove-InvalidVariableNameChars,remove-ItemRetry,Remove-JsonComments,Remove-LinesTrailingSpaces,Remove-PSTitleBar,Remove-ScheduledTaskLegacy,remove-UnneededFileVariants,repair-FileEncodingTDO,Read-InputChoiceTDO,repair-FileEncodingMixed,Repair-VolumeTDO,replace-PSTitleBarText,reset-ConsoleColors,reset-HostIndent,Resize-ImageTDO,resolve-EnvironmentTDO,restore-FileTDO,Round-NumberTDO,Run-ScheduledTaskLegacy,Save-ConsoleOutputToClipBoard,search-Excel,select-first,Select-last,Select-StringAll,set-AuthenticodeSignatureTDO,test-CertificateTDO,_getstatus_,sign-xmlTDO,Test-XmlSignatureTDO,Remove-AuthenticodeSignature,set-ConsoleColors,Set-ContentFixEncoding,set-FileAssociation,set-HostIndent,set-ItemReadOnlyTDO,set-PSTitleBar,Set-RegistryValue,Set-Shortcut,Shorten-Path,show-FolderTreeTDO,Show-MsgBox,show-TrayTipTDO,start-sleepcountdown,Stop-BackgroundJobsTDO,stop-driveburn,test-AuthenticodeSignatureTDO,Test-XmlSignatureTDO,Test-FileBlockedStatusTDO,test-FileLock,test-FileSysAutomaticVariables,test-HashTDO,test-IsLink,test-isLocalPath,test-isNoProfile,test-IsUncPath,test-LineEndings,test-MediaFile,test-MissingMediaSummary,test-ModulesAvailable,Test-PendingRebootTDO,Test-RegistryKey,Test-RegistryValue,Test-RegistryValueNotNull,test-PSTitleBar,Test-RegistryKey,Test-RegistryValue,Test-RegistryValueNotNull,Touch-File,trim-FileList,unless,write-hostCallOutTDO,write-hostColorMatch,write-HostIndent,Write-ProgressHelper -Alias *
 
 
 
@@ -27913,8 +28097,8 @@ Export-ModuleMember -Function Add-ContentFixEncoding,Add-DirectoryWatch,Add-PSTi
 # SIG # Begin signature block
 # MIIELgYJKoZIhvcNAQcCoIIEHzCCBBsCAQExCzAJBgUrDgMCGgUAMGkGCisGAQQB
 # gjcCAQSgWzBZMDQGCisGAQQBgjcCAR4wJgIDAQAABBAfzDtgWUsITrck0sYpfvNR
-# AgEAAgEAAgEAAgEAAgEAMCEwCQYFKw4DAhoFAAQULcSK+JQwaNi6sz8L0k+bxBSk
-# 6xugggI4MIICNDCCAaGgAwIBAgIQWsnStFUuSIVNR8uhNSlE6TAJBgUrDgMCHQUA
+# AgEAAgEAAgEAAgEAAgEAMCEwCQYFKw4DAhoFAAQUXJ7jGh6yGHr6kMHyBeHQy81q
+# WOGgggI4MIICNDCCAaGgAwIBAgIQWsnStFUuSIVNR8uhNSlE6TAJBgUrDgMCHQUA
 # MCwxKjAoBgNVBAMTIVBvd2VyU2hlbGwgTG9jYWwgQ2VydGlmaWNhdGUgUm9vdDAe
 # Fw0xNDEyMjkxNzA3MzNaFw0zOTEyMzEyMzU5NTlaMBUxEzARBgNVBAMTClRvZGRT
 # ZWxmSUkwgZ8wDQYJKoZIhvcNAQEBBQADgY0AMIGJAoGBALqRVt7uNweTkZZ+16QG
@@ -27929,9 +28113,9 @@ Export-ModuleMember -Function Add-ContentFixEncoding,Add-DirectoryWatch,Add-PSTi
 # AWAwggFcAgEBMEAwLDEqMCgGA1UEAxMhUG93ZXJTaGVsbCBMb2NhbCBDZXJ0aWZp
 # Y2F0ZSBSb290AhBaydK0VS5IhU1Hy6E1KUTpMAkGBSsOAwIaBQCgeDAYBgorBgEE
 # AYI3AgEMMQowCKACgAChAoAAMBkGCSqGSIb3DQEJAzEMBgorBgEEAYI3AgEEMBwG
-# CisGAQQBgjcCAQsxDjAMBgorBgEEAYI3AgEVMCMGCSqGSIb3DQEJBDEWBBQXsbp8
-# Zs5hD3MPBJh1KTvzy65kMjANBgkqhkiG9w0BAQEFAASBgEqhl2Go/+pgP8uOnEv7
-# rjqC+2QWnnSMKC93fvLMU/BAJVznqH1P42mg9nF3XbOEmgUeO2mYw6tssjzncTaa
-# OPSg2bBO+4VJbAlKU6trm1bDVA4rgsO+QOa8yQlp6cUAdQoUDXqtw2hZ+Gnz9BbW
-# 0OuyGmmQk6erx5sQDiP78wIL
+# CisGAQQBgjcCAQsxDjAMBgorBgEEAYI3AgEVMCMGCSqGSIb3DQEJBDEWBBQ+ail8
+# t6JE6Y4dA18E/SGGdYKm2jANBgkqhkiG9w0BAQEFAASBgEX1bq7ZV8SgMhTF/cUE
+# F6rL6+4M0O9tbnyWF1nCJ3fEVQ8GnVe+EkUYFbUB/ed0T2ZFG/BF4yveAsZGt9X7
+# YysaK84BerPO9v4/ytnMHb5J8+LMMaDYfkvy2Hm/nAWb7AB4QySSohVqcdaPDP0I
+# Rkn6H+nIYxHIowgLyyzbbi3z
 # SIG # End signature block
