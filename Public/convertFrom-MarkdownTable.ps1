@@ -16,6 +16,7 @@ Function convertFrom-MarkdownTable {
     Github      : https://github.com/tostka/verb-io
     Tags        : Powershell,Markdown,Input,Conversion
     REVISION
+    # 8:17 AM 12/9/2026 finding pipeline PROCESS is doing one line at a time, so need to accum the content: added BEGIN{$CONTENT=@()} flipped PROC to append; also found it's padding `n, so stripped blank lines
     * 9:12 AM 8/21/2025 add alias: 'cfMarkdownTable' (nother mnemomic)
     * 9:33 AM 4/11/2025 add alias: cfmdt (reflects standard verbalias)
     * 12:33 PM 5/17/2024 fixed odd bug, was failing to trim trailing | on some rows, which caused convertfrom-csv to drop that column.
@@ -65,15 +66,24 @@ Function convertFrom-MarkdownTable {
         [Parameter(Position=0,Mandatory=$True,ValueFromPipeline=$true,ValueFromPipelineByPropertyName=$true,HelpMessage="Markdown-formated table to be converted into an object [-markdowntext 'title text']")]
         $markdowntext
     ) ;
-    PROCESS {
-        $content = @() ; 
-        if(($markdowntext|measure).count -eq 1){$markdowntext  = $markdowntext -split '\n' } ;
+    BEGIN{        
+         $content = @() ; 
+    }
+    PROCESS {       
+        if(($markdowntext|measure).count -eq 1){
+            write-verbose "PROC inbound single line, splitting on `\n: $($markdowntext)"
+            $markdowntext  = $markdowntext -split '\n' 
+        } ;
         # # bug, empty fields (||) when exported (export-csv|convertto-csv) -> broken csv (missing delimiting comma between 2 fields). 
         # workaround : flip empty field => \s. The $object still comes out properly $null on the field, but the change cause export-csv of the resulting obj to no longer output a broken csv.(weird)
         $markdowntext  = $markdowntext -replace '\|\|','| |' ; 
-        $content = $markdowntext  | ?{$_ -notmatch "--" } ;
+        #$content = $markdowntext  | ?{$_ -notmatch "--" } ;
+        write-verbose "Appending non dash lines: `n$(($markdowntext  | ?{$_ -notmatch "--" }|out-string).trim())" ; 
+        $content += $markdowntext  | ?{$_ -notmatch "--" } ;
     } ;  
     END {
+        # clear blank lines
+        $content = $content  |?{$_} ; 
         # trim lead/trail '| from each line (borders) ; remove empty lines; foreach
         #$PsObj = $content.trim('|')| where-object{$_} | ForEach-Object{ 
         # 11:19 AM 5/17/2024 issue, it's not triming trailing '|' on "THROTTLE |The message was throttled.|problem|":
@@ -83,6 +93,7 @@ Function convertFrom-MarkdownTable {
             # filter populated, trim start/end spaces, and refilter pop'd then join result - that seems to have fixed the bug
             ($_.split('|') | where-object{$_} | foreach-object{$_.trim()} |where-object{$_} )  -join '|' ; 
         } | ConvertFrom-Csv -Delimiter '|'; # convert to object
+        if($PsObj.length){write-verbose "returning PSObject to pipeline"} ; 
         $PsObj | write-output ; 
     } ; # END-E
 }
