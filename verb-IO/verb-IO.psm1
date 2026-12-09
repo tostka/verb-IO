@@ -5,7 +5,7 @@
 .SYNOPSIS
 verb-IO - Powershell Input/Output generic functions module
 .NOTES
-Version     : 20.4.0.0.0
+Version     : 21.0.0.0.0
 Author      : Todd Kadrie
 Website     :	https://www.toddomation.com
 Twitter     :	@tostka
@@ -2823,6 +2823,7 @@ Function convertFrom-MarkdownTable {
     Github      : https://github.com/tostka/verb-io
     Tags        : Powershell,Markdown,Input,Conversion
     REVISION
+    # 8:17 AM 12/9/2026 finding pipeline PROCESS is doing one line at a time, so need to accum the content: added BEGIN{$CONTENT=@()} flipped PROC to append; also found it's padding `n, so stripped blank lines
     * 9:12 AM 8/21/2025 add alias: 'cfMarkdownTable' (nother mnemomic)
     * 9:33 AM 4/11/2025 add alias: cfmdt (reflects standard verbalias)
     * 12:33 PM 5/17/2024 fixed odd bug, was failing to trim trailing | on some rows, which caused convertfrom-csv to drop that column.
@@ -2872,15 +2873,24 @@ Function convertFrom-MarkdownTable {
         [Parameter(Position=0,Mandatory=$True,ValueFromPipeline=$true,ValueFromPipelineByPropertyName=$true,HelpMessage="Markdown-formated table to be converted into an object [-markdowntext 'title text']")]
         $markdowntext
     ) ;
-    PROCESS {
-        $content = @() ; 
-        if(($markdowntext|measure).count -eq 1){$markdowntext  = $markdowntext -split '\n' } ;
+    BEGIN{        
+         $content = @() ; 
+    }
+    PROCESS {       
+        if(($markdowntext|measure).count -eq 1){
+            write-verbose "PROC inbound single line, splitting on `\n: $($markdowntext)"
+            $markdowntext  = $markdowntext -split '\n' 
+        } ;
         # # bug, empty fields (||) when exported (export-csv|convertto-csv) -> broken csv (missing delimiting comma between 2 fields). 
         # workaround : flip empty field => \s. The $object still comes out properly $null on the field, but the change cause export-csv of the resulting obj to no longer output a broken csv.(weird)
         $markdowntext  = $markdowntext -replace '\|\|','| |' ; 
-        $content = $markdowntext  | ?{$_ -notmatch "--" } ;
+        #$content = $markdowntext  | ?{$_ -notmatch "--" } ;
+        write-verbose "Appending non dash lines: `n$(($markdowntext  | ?{$_ -notmatch "--" }|out-string).trim())" ; 
+        $content += $markdowntext  | ?{$_ -notmatch "--" } ;
     } ;  
     END {
+        # clear blank lines
+        $content = $content  |?{$_} ; 
         # trim lead/trail '| from each line (borders) ; remove empty lines; foreach
         #$PsObj = $content.trim('|')| where-object{$_} | ForEach-Object{ 
         # 11:19 AM 5/17/2024 issue, it's not triming trailing '|' on "THROTTLE |The message was throttled.|problem|":
@@ -2890,6 +2900,7 @@ Function convertFrom-MarkdownTable {
             # filter populated, trim start/end spaces, and refilter pop'd then join result - that seems to have fixed the bug
             ($_.split('|') | where-object{$_} | foreach-object{$_.trim()} |where-object{$_} )  -join '|' ; 
         } | ConvertFrom-Csv -Delimiter '|'; # convert to object
+        if($PsObj.length){write-verbose "returning PSObject to pipeline"} ; 
         $PsObj | write-output ; 
     } ; # END-E
 }
@@ -12657,7 +12668,7 @@ Function Invoke-Flasher {
     .NOTES
     Version     : 1.0.0
     Author      : Jeff Hicks
-    Website     :	http://jdhitsolutions.com/blog/2014/08/look-at-me
+    Website     :	http://jdhitsolutions.com/blog/21.0.08/look-at-me
     Twitter     :	@tostka / http://twitter.com/tostka
     CreatedDate : 2020-04-17
     FileName    : Invoke-Flasher.ps1
@@ -12682,7 +12693,7 @@ Function Invoke-Flasher {
     PS C:\> $data = get-eventlog Security ; Invoke-Flasher "Security logs retrieved." -fullscreen ; $data
     This example uses the fullscreen parameter because the command output was saved to a variable.
     .LINK
-    http://jdhitsolutions.com/blog/2014/08/look-at-me
+    http://jdhitsolutions.com/blog/21.0.08/look-at-me
     .LINK
     Write-Host
     #>
@@ -14732,7 +14743,7 @@ function Out-Excel {
     .NOTES
     Version     : 1.0.0
     Author      : heyscriptingguy
-    Website     :	http://blogs.technet.com/b/heyscriptingguy/archive/2014/01/10/powershell-and-excel-fast-safe-and-reliable.aspx
+    Website     :	http://blogs.technet.com/b/heyscriptingguy/archive/21.0.01/10/powershell-and-excel-fast-safe-and-reliable.aspx
     Twitter     :	@tostka / http://twitter.com/tostka
     CreatedDate : 2020-
     FileName    : Out-Excel.ps1
@@ -14770,7 +14781,7 @@ Out-Excel-Events.ps1 - Simple func() to deliver Excel as a out-gridview alternat
 .NOTES
 Version     : 1.0.0
 Author      : heyscriptingguy
-Website     :	http://blogs.technet.com/b/heyscriptingguy/archive/2014/01/10/powershell-and-excel-fast-safe-and-reliable.aspx
+Website     :	http://blogs.technet.com/b/heyscriptingguy/archive/21.0.01/10/powershell-and-excel-fast-safe-and-reliable.aspx
 Twitter     :	@tostka / http://twitter.com/tostka
 CreatedDate : 2020-
 FileName    : Out-Excel-Events.ps1 
@@ -15401,7 +15412,7 @@ function Read-FolderBrowserDialog {
     Author      : Daniel Schroeder
     Website     : https://blog.danskingdom.com/powershell-multi-line-input-box-dialog-open-file-dialog-folder-browser-dialog-input-box-and-message-box/
     Twitter     : @deadlydog / https://twitter.com/deadlydog
-    CreatedDate : 2024-05-10
+    CreatedDate : 21.0.05-10
     FileName    : Read-FolderBrowserDialog.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -15464,7 +15475,7 @@ Function Read-Host2 {
     An alternative to Read-Host
     .NOTES
     Author      : Jeff Hicks
-    Website     :	http://jdhitsolutions.com/blog/2014/08/more-flashing-fun
+    Website     :	http://jdhitsolutions.com/blog/21.0.08/more-flashing-fun
     CreatedDate : 2020-04-17
     FileName    : Read-Host2.ps1
     REVISIONS   :
@@ -15491,19 +15502,19 @@ Function Read-Host2 {
     Press enter to continue :
       Max(K) Retain OverflowAction        Entries Log
       ------ ------ --------------        ------- ---
-      20,480      0 OverwriteAsNeeded      30,829 Application
-      20,480      0 OverwriteAsNeeded           0 HardwareEvents
+      21.0.0      0 OverwriteAsNeeded      30,829 Application
+      21.0.0      0 OverwriteAsNeeded           0 HardwareEvents
          512      7 OverwriteOlder              0 Internet Explorer
-      20,480      0 OverwriteAsNeeded           0 Key Management Service
-      20,480      0 OverwriteAsNeeded          12 Lenovo-Customer Feedback
+      21.0.0      0 OverwriteAsNeeded           0 Key Management Service
+      21.0.0      0 OverwriteAsNeeded          12 Lenovo-Customer Feedback
          128      0 OverwriteAsNeeded         455 OAlerts
          512      7 OverwriteOlder              0 PreEmptive
-      20,480      0 OverwriteAsNeeded      32,013 Security
-      20,480      0 OverwriteAsNeeded      26,475 System
+      21.0.0      0 OverwriteAsNeeded      32,013 Security
+      21.0.0      0 OverwriteAsNeeded      26,475 System
       15,360      0 OverwriteAsNeeded      17,715 Windows PowerShell
      This is an example of how you might use the command in a script. The prompt will keep flashing until you press Enter.
     .LINK
-    http://jdhitsolutions.com/blog/2014/08/more-flashing-fun
+    http://jdhitsolutions.com/blog/21.0.08/more-flashing-fun
     .LINK
     Read-Host
     ConvertTo-SecureString
@@ -15619,7 +15630,7 @@ function Read-InputBoxChoice {
     Author      : Dirk/DBremen
     Website     : https://powershellone.wordpress.com/
     Twitter     : 
-    CreatedDate : 2024-05-11
+    CreatedDate : 21.0.05-11
     FileName    : Read-InputBoxChoice.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -15732,7 +15743,7 @@ function Read-InputBoxChoiceHostUI {
     Author      : Iris K
     Website     : https://techadviz.com/author/iriskim000/
     Twitter     : 
-    CreatedDate : 2024-05-11
+    CreatedDate : 21.0.05-11
     FileName    : Read-InputBoxChoiceHostUI.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -15792,7 +15803,7 @@ function Read-InputBoxDialog {
     Author      : Daniel Schroeder
     Website     : https://blog.danskingdom.com/powershell-multi-line-input-box-dialog-open-file-dialog-folder-browser-dialog-input-box-and-message-box/
     Twitter     : @deadlydog / https://twitter.com/deadlydog
-    CreatedDate : 2024-05-10
+    CreatedDate : 21.0.05-10
     FileName    : Read-InputBoxDialog.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -16133,7 +16144,7 @@ function Read-MessageBoxDialog {
     Author      : Daniel Schroeder
     Website     : https://blog.danskingdom.com/powershell-multi-line-input-box-dialog-open-file-dialog-folder-browser-dialog-input-box-and-message-box/
     Twitter     : @deadlydog / https://twitter.com/deadlydog
-    CreatedDate : 2024-05-10
+    CreatedDate : 21.0.05-10
     FileName    : Read-MessageBoxDialog.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -16234,7 +16245,7 @@ function read-MultiLineInputDialogAdvanced {
     Author      : iAvoe
     Website     : https://github.com/iAvoe
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 2024-05-10
+    CreatedDate : 21.0.05-10
     FileName    : read-MultiLineInputDialogAdvanced.ps1
     License     : Mozilla Public License 2.0
     Copyright   : (c) 2024 Todd Kadrie
@@ -16636,7 +16647,7 @@ function read-MultiLineInputDialogAdvanced {
     Author      : iAvoe
     Website     : https://github.com/iAvoe
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 2024-05-10
+    CreatedDate : 21.0.05-10
     FileName    : read-MultiLineInputDialogAdvanced.ps1
     License     : Mozilla Public License 2.0
     Copyright   : (c) 2024 Todd Kadrie
@@ -17066,7 +17077,7 @@ function Read-OpenFileDialog {
     Author      : Daniel Schroeder
     Website     : https://blog.danskingdom.com/powershell-multi-line-input-box-dialog-open-file-dialog-folder-browser-dialog-input-box-and-message-box/
     Twitter     : @deadlydog / https://twitter.com/deadlydog
-    CreatedDate : 2024-05-10
+    CreatedDate : 21.0.05-10
     FileName    : Read-OpenFileDialog.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -17146,7 +17157,7 @@ function Read-PasswordInputBoxDialog {
     Author      : Iris K
     Website     : https://techadviz.com/author/iriskim000/
     Twitter     : 
-    CreatedDate : 2024-05-11
+    CreatedDate : 21.0.05-11
     FileName    : Read-PasswordInputBoxDialog.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -21443,7 +21454,7 @@ function set-AuthenticodeSignatureTDO {
                 Author      : Vadims Podans
                 Website     : http://www.sysadmins.lv/
                 Twitter     : 
-                CreatedDate : 2024-08-22
+                CreatedDate : 21.0.08-22
                 FileName    : test-CertificateTDO.ps1
                 License     : (none asserted)
                 Copyright   : Vadims Podans (c) 2009
@@ -21715,7 +21726,7 @@ function set-AuthenticodeSignatureTDO {
             PS> $signedfile = sign-xmlTDO -XmlPath 'C:\sc\powershell\PSScripts\build\cert\certsigningfiles-spec.xml' -certificate $cert -verbose ;
             PS> ([xml](gc 'C:\sc\powershell\PSScripts\build\cert\certsigningfiles-spec_signed.xml')).objs.outerxml ;
 
-                <Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><S>PS_Trusted_Root_Cert.cer</S><S>AaaaAaaaAA.pfx</S><Signature xmlns="http://www.w3.org/2000/09/xmldsig#"><SignedInfo><CanonicalizationMethod Al
+                <Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/21.0.04"><S>PS_Trusted_Root_Cert.cer</S><S>AaaaAaaaAA.pfx</S><Signature xmlns="http://www.w3.org/2000/09/xmldsig#"><SignedInfo><CanonicalizationMethod Al
                 gorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" /><SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" /><Reference URI=""><Transforms><Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enve
                 loped-signature" /></Transforms><DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1" /><DigestValue>ggDD8skFKEwPNNOs2WD9JsS/MBw=</DigestValue></Reference></SignedInfo><SignatureValue>KmmgyMFOicT4FRSKDqMyAJkbkgC9n
                 GLL72CWllumbL6MyxNNX9Rs3EVYE1B4+DB6grqpTjkEYvZwyp0vULuwMS8hAlm0Y6ftkoo4gLllVInVU4CNcYX9h4VSEJvEwIyrAdrSKUIlc9z6pnblxUKSHqbzLTNA8G2X979nfMpv6g0=</SignatureValue></Signature></Objs>
@@ -21728,7 +21739,7 @@ function set-AuthenticodeSignatureTDO {
 
                 Version xmlns                                           S                                          Signature
                 ------- -----                                           -                                          ---------
-                1.1.0.1 http://schemas.microsoft.com/powershell/2004/04 {AA_Aaaaaaa_Aaaa_Aaaa.cer, AaaaAaaaAA.pfx} Signature
+                1.1.0.1 http://schemas.microsoft.com/powershell/21.0.04 {AA_Aaaaaaa_Aaaa_Aaaa.cer, AaaaAaaaAA.pfx} Signature
 
             PS> $xml.Objs.s ;
 
@@ -28097,8 +28108,8 @@ Export-ModuleMember -Function Add-ContentFixEncoding,Add-DirectoryWatch,Add-PSTi
 # SIG # Begin signature block
 # MIIELgYJKoZIhvcNAQcCoIIEHzCCBBsCAQExCzAJBgUrDgMCGgUAMGkGCisGAQQB
 # gjcCAQSgWzBZMDQGCisGAQQBgjcCAR4wJgIDAQAABBAfzDtgWUsITrck0sYpfvNR
-# AgEAAgEAAgEAAgEAAgEAMCEwCQYFKw4DAhoFAAQUXJ7jGh6yGHr6kMHyBeHQy81q
-# WOGgggI4MIICNDCCAaGgAwIBAgIQWsnStFUuSIVNR8uhNSlE6TAJBgUrDgMCHQUA
+# AgEAAgEAAgEAAgEAAgEAMCEwCQYFKw4DAhoFAAQUulIs6pFgDoMkJUfRDZpiuqfs
+# J5WgggI4MIICNDCCAaGgAwIBAgIQWsnStFUuSIVNR8uhNSlE6TAJBgUrDgMCHQUA
 # MCwxKjAoBgNVBAMTIVBvd2VyU2hlbGwgTG9jYWwgQ2VydGlmaWNhdGUgUm9vdDAe
 # Fw0xNDEyMjkxNzA3MzNaFw0zOTEyMzEyMzU5NTlaMBUxEzARBgNVBAMTClRvZGRT
 # ZWxmSUkwgZ8wDQYJKoZIhvcNAQEBBQADgY0AMIGJAoGBALqRVt7uNweTkZZ+16QG
@@ -28113,9 +28124,9 @@ Export-ModuleMember -Function Add-ContentFixEncoding,Add-DirectoryWatch,Add-PSTi
 # AWAwggFcAgEBMEAwLDEqMCgGA1UEAxMhUG93ZXJTaGVsbCBMb2NhbCBDZXJ0aWZp
 # Y2F0ZSBSb290AhBaydK0VS5IhU1Hy6E1KUTpMAkGBSsOAwIaBQCgeDAYBgorBgEE
 # AYI3AgEMMQowCKACgAChAoAAMBkGCSqGSIb3DQEJAzEMBgorBgEEAYI3AgEEMBwG
-# CisGAQQBgjcCAQsxDjAMBgorBgEEAYI3AgEVMCMGCSqGSIb3DQEJBDEWBBQ+ail8
-# t6JE6Y4dA18E/SGGdYKm2jANBgkqhkiG9w0BAQEFAASBgEX1bq7ZV8SgMhTF/cUE
-# F6rL6+4M0O9tbnyWF1nCJ3fEVQ8GnVe+EkUYFbUB/ed0T2ZFG/BF4yveAsZGt9X7
-# YysaK84BerPO9v4/ytnMHb5J8+LMMaDYfkvy2Hm/nAWb7AB4QySSohVqcdaPDP0I
-# Rkn6H+nIYxHIowgLyyzbbi3z
+# CisGAQQBgjcCAQsxDjAMBgorBgEEAYI3AgEVMCMGCSqGSIb3DQEJBDEWBBQc2P6+
+# Jj2PIFZaX6w9IjPukYG0bzANBgkqhkiG9w0BAQEFAASBgGnrVVYt0UErhJM7xjz7
+# NQUlCyWPLDYCKiV1C5w/A4nvPIHWnJ90ZxCPSSEFfphiHWCzJQoL8HI5wQR2g6qv
+# w5ToxnDpDU/pZcAlolKmwdUMfTha17xkh1WdQx3Sd2AeqOSwLNCG0XNcpBgIYRY4
+# dZ3FV1xlC1lVQKjTeToobhue
 # SIG # End signature block
