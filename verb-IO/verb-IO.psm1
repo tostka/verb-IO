@@ -5,7 +5,7 @@
 .SYNOPSIS
 verb-IO - Powershell Input/Output generic functions module
 .NOTES
-Version     : 21.0.0.0.0
+Version     : 22.0.0.0.0
 Author      : Todd Kadrie
 Website     :	https://www.toddomation.com
 Twitter     :	@tostka
@@ -2251,6 +2251,105 @@ Function convert-DehydratedBytesToMB {
 }
 
 #*------^ convert-DehydratedBytesToMB.ps1 ^------
+
+
+#*------v Convert-ExcelToMarkdownTable.ps1 v------
+Function Convert-ExcelToMarkdownTable {
+    <#
+    .SYNOPSIS
+    Convert-ExcelToMarkdownTable.ps1 - Converts tab-separated Excel data from your clipboard, formats it as a Markdown table, and copies back to clipboard.
+    .NOTES
+    Version     : 0.0.1
+    Author      : Todd Kadrie
+    Website     : http://www.toddomation.com
+    Twitter     : @tostka / http://twitter.com/tostka
+    CreatedDate : 2021-06-21
+    FileName    : Convert-ExcelToMarkdownTable.ps1
+    License     : MIT License
+    Copyright   : (c) 2026 Todd Kadrie
+    Github      : https://github.com/tostka/verb-io
+    Tags        : Powershell,Clipboard,Excel,Markdown,Input,Conversion
+    REVISION
+    * 2:04 PM 12/14/2026 add back ClaudeAI found bug in -rplc `n -> <br> code (never triggers, already split on `n, there won't be any to wrap); remove spurious empty alias ; init
+    .DESCRIPTION
+    Convert-ExcelToMarkdownTable.ps1 - Converts tab-separated Excel data from your clipboard, formats it as a Markdown table, and copies back to clipboard.
+    (Gemini sourced code)
+    .PARAMETER markdowntext
+    Markdown-formated table to be converted into an object [-markdowntext 'title text']
+    .INPUTS
+    Does not accepts piped input. (reads data from clipboard)
+    .OUTPUTS
+    Out
+    .EXAMPLE
+    PS> Convert-ExcelToMarkdownTable -verbose 
+    Demo default with verbose 
+    .EXAMPLE
+    PS> Convert-ExcelToMarkdownTable -verbose -passthru
+    Demo default with Passthru, outputs solely to pipeline (doesn't write back to clipboard)
+    .EXAMPLE
+    PS> Convert-ExcelToMarkdownTable -verbose -NoFormat
+    Demo default with NoFormat, performs no output reformatting on the resulting Markdown table text 
+    .LINK
+    https://github.com/tostka/verb-IO
+    #>
+    [CmdletBinding()]
+    [alias('convertfrom-Excel2MDT','cfxl2mdt','cvxl2mdt')]    
+    Param (
+        [Parameter(HelpMessage="Optional passthrough, returns output to pipeline, instead of clipboard[-passthru]")]
+            [switch]$Passthru,
+        [Parameter(HelpMessage="Optional parameter that skips formatted output (skips default: convertFrom-MarkdownTable | convertTo-MarkdownTable -border, if available commands)[-NoFormat]")]
+            [switch]$NoFormat
+    ) ;
+    $raw = Get-Clipboard -Raw ;
+    if ([string]::IsNullOrWhiteSpace($raw)) {
+        Write-Warning "Clipboard is empty." ;
+        return ;
+    } ;
+    # Normalize line endings and remove trailing empty lines
+    $raw = $raw.Replace("`r`n", "`n").TrimEnd("`r", "`n")
+    # Excel wraps multi-line cells in quotes: unwrap them and convert their line breaks to <br>
+    $quotedCell = '(?<![^\t\n])"([^"]*(?:""[^"]*)*)"(?![^\t\n])'
+    $raw = [regex]::Replace($raw, $quotedCell, {
+        param($m)
+        $text = $m.Groups[1].Value
+        if ($text.Contains("`n")) {
+            $text.Replace('""', '"').Replace("`n", "<br>")
+        } else {
+            $m.Value
+        }
+    })
+
+    # Split into lines and remove trailing empty line
+    write-verbose "Split into lines and remove trailing empty line" ; 
+    # Any newlines still left are real row breaks
+    $lines = $raw -split "`n"
+    $mdLines = New-Object System.Collections.Generic.List[string]
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        # Escape existing pipes
+        $cells = ($lines[$i] -split "`t") | ForEach-Object { $_.Replace("|", "\|") }
+        $mdLines.Add("| " + ($cells -join " | ") + " |")
+        # Add the header separator after the first row
+        if ($i -eq 0) {
+            $sep = $cells | ForEach-Object { "---" }
+            $mdLines.Add("| " + ($sep -join " | ") + " |")
+        }
+    }
+    write-verbose "join lines with `r`n" ; 
+    $result = $mdLines -join "`r`n" ;
+    if( -not $NoFormat -AND ((get-command convertFrom-MarkdownTable) -AND (get-command convertTo-MarkdownTable))){
+        write-verbose "running through: convertFrom-MarkdownTable | convertTo-MarkdownTable -border"
+        $result = $result | convertFrom-MarkdownTable | convertTo-MarkdownTable -border 
+    } else{}
+    if($Passthru){
+        write-verbose "returning output solely to pipeline (vs default clipboard + pipeline)" ; 
+    }else{
+        write-verbose "returning output to clipboard" ;        
+        $result | Set-Clipboard ;
+    } ;     
+    Write-Output $result ;
+}
+
+#*------^ Convert-ExcelToMarkdownTable.ps1 ^------
 
 
 #*------v Convert-FileEncoding.ps1 v------
@@ -12668,7 +12767,7 @@ Function Invoke-Flasher {
     .NOTES
     Version     : 1.0.0
     Author      : Jeff Hicks
-    Website     :	http://jdhitsolutions.com/blog/21.0.08/look-at-me
+    Website     :	http://jdhitsolutions.com/blog/2014/08/look-at-me
     Twitter     :	@tostka / http://twitter.com/tostka
     CreatedDate : 2020-04-17
     FileName    : Invoke-Flasher.ps1
@@ -12693,7 +12792,7 @@ Function Invoke-Flasher {
     PS C:\> $data = get-eventlog Security ; Invoke-Flasher "Security logs retrieved." -fullscreen ; $data
     This example uses the fullscreen parameter because the command output was saved to a variable.
     .LINK
-    http://jdhitsolutions.com/blog/21.0.08/look-at-me
+    http://jdhitsolutions.com/blog/2014/08/look-at-me
     .LINK
     Write-Host
     #>
@@ -14743,7 +14842,7 @@ function Out-Excel {
     .NOTES
     Version     : 1.0.0
     Author      : heyscriptingguy
-    Website     :	http://blogs.technet.com/b/heyscriptingguy/archive/21.0.01/10/powershell-and-excel-fast-safe-and-reliable.aspx
+    Website     :	http://blogs.technet.com/b/heyscriptingguy/archive/2014/01/10/powershell-and-excel-fast-safe-and-reliable.aspx
     Twitter     :	@tostka / http://twitter.com/tostka
     CreatedDate : 2020-
     FileName    : Out-Excel.ps1
@@ -14781,7 +14880,7 @@ Out-Excel-Events.ps1 - Simple func() to deliver Excel as a out-gridview alternat
 .NOTES
 Version     : 1.0.0
 Author      : heyscriptingguy
-Website     :	http://blogs.technet.com/b/heyscriptingguy/archive/21.0.01/10/powershell-and-excel-fast-safe-and-reliable.aspx
+Website     :	http://blogs.technet.com/b/heyscriptingguy/archive/2014/01/10/powershell-and-excel-fast-safe-and-reliable.aspx
 Twitter     :	@tostka / http://twitter.com/tostka
 CreatedDate : 2020-
 FileName    : Out-Excel-Events.ps1 
@@ -15412,7 +15511,7 @@ function Read-FolderBrowserDialog {
     Author      : Daniel Schroeder
     Website     : https://blog.danskingdom.com/powershell-multi-line-input-box-dialog-open-file-dialog-folder-browser-dialog-input-box-and-message-box/
     Twitter     : @deadlydog / https://twitter.com/deadlydog
-    CreatedDate : 21.0.05-10
+    CreatedDate : 2024-05-10
     FileName    : Read-FolderBrowserDialog.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -15475,7 +15574,7 @@ Function Read-Host2 {
     An alternative to Read-Host
     .NOTES
     Author      : Jeff Hicks
-    Website     :	http://jdhitsolutions.com/blog/21.0.08/more-flashing-fun
+    Website     :	http://jdhitsolutions.com/blog/2014/08/more-flashing-fun
     CreatedDate : 2020-04-17
     FileName    : Read-Host2.ps1
     REVISIONS   :
@@ -15502,19 +15601,19 @@ Function Read-Host2 {
     Press enter to continue :
       Max(K) Retain OverflowAction        Entries Log
       ------ ------ --------------        ------- ---
-      21.0.0      0 OverwriteAsNeeded      30,829 Application
-      21.0.0      0 OverwriteAsNeeded           0 HardwareEvents
+      20,480      0 OverwriteAsNeeded      30,829 Application
+      20,480      0 OverwriteAsNeeded           0 HardwareEvents
          512      7 OverwriteOlder              0 Internet Explorer
-      21.0.0      0 OverwriteAsNeeded           0 Key Management Service
-      21.0.0      0 OverwriteAsNeeded          12 Lenovo-Customer Feedback
+      20,480      0 OverwriteAsNeeded           0 Key Management Service
+      20,480      0 OverwriteAsNeeded          12 Lenovo-Customer Feedback
          128      0 OverwriteAsNeeded         455 OAlerts
          512      7 OverwriteOlder              0 PreEmptive
-      21.0.0      0 OverwriteAsNeeded      32,013 Security
-      21.0.0      0 OverwriteAsNeeded      26,475 System
+      20,480      0 OverwriteAsNeeded      32,013 Security
+      20,480      0 OverwriteAsNeeded      26,475 System
       15,360      0 OverwriteAsNeeded      17,715 Windows PowerShell
      This is an example of how you might use the command in a script. The prompt will keep flashing until you press Enter.
     .LINK
-    http://jdhitsolutions.com/blog/21.0.08/more-flashing-fun
+    http://jdhitsolutions.com/blog/2014/08/more-flashing-fun
     .LINK
     Read-Host
     ConvertTo-SecureString
@@ -15630,7 +15729,7 @@ function Read-InputBoxChoice {
     Author      : Dirk/DBremen
     Website     : https://powershellone.wordpress.com/
     Twitter     : 
-    CreatedDate : 21.0.05-11
+    CreatedDate : 2024-05-11
     FileName    : Read-InputBoxChoice.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -15743,7 +15842,7 @@ function Read-InputBoxChoiceHostUI {
     Author      : Iris K
     Website     : https://techadviz.com/author/iriskim000/
     Twitter     : 
-    CreatedDate : 21.0.05-11
+    CreatedDate : 2024-05-11
     FileName    : Read-InputBoxChoiceHostUI.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -15803,7 +15902,7 @@ function Read-InputBoxDialog {
     Author      : Daniel Schroeder
     Website     : https://blog.danskingdom.com/powershell-multi-line-input-box-dialog-open-file-dialog-folder-browser-dialog-input-box-and-message-box/
     Twitter     : @deadlydog / https://twitter.com/deadlydog
-    CreatedDate : 21.0.05-10
+    CreatedDate : 2024-05-10
     FileName    : Read-InputBoxDialog.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -16144,7 +16243,7 @@ function Read-MessageBoxDialog {
     Author      : Daniel Schroeder
     Website     : https://blog.danskingdom.com/powershell-multi-line-input-box-dialog-open-file-dialog-folder-browser-dialog-input-box-and-message-box/
     Twitter     : @deadlydog / https://twitter.com/deadlydog
-    CreatedDate : 21.0.05-10
+    CreatedDate : 2024-05-10
     FileName    : Read-MessageBoxDialog.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -16245,7 +16344,7 @@ function read-MultiLineInputDialogAdvanced {
     Author      : iAvoe
     Website     : https://github.com/iAvoe
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 21.0.05-10
+    CreatedDate : 2024-05-10
     FileName    : read-MultiLineInputDialogAdvanced.ps1
     License     : Mozilla Public License 2.0
     Copyright   : (c) 2024 Todd Kadrie
@@ -16647,7 +16746,7 @@ function read-MultiLineInputDialogAdvanced {
     Author      : iAvoe
     Website     : https://github.com/iAvoe
     Twitter     : @tostka / http://twitter.com/tostka
-    CreatedDate : 21.0.05-10
+    CreatedDate : 2024-05-10
     FileName    : read-MultiLineInputDialogAdvanced.ps1
     License     : Mozilla Public License 2.0
     Copyright   : (c) 2024 Todd Kadrie
@@ -17077,7 +17176,7 @@ function Read-OpenFileDialog {
     Author      : Daniel Schroeder
     Website     : https://blog.danskingdom.com/powershell-multi-line-input-box-dialog-open-file-dialog-folder-browser-dialog-input-box-and-message-box/
     Twitter     : @deadlydog / https://twitter.com/deadlydog
-    CreatedDate : 21.0.05-10
+    CreatedDate : 2024-05-10
     FileName    : Read-OpenFileDialog.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -17157,7 +17256,7 @@ function Read-PasswordInputBoxDialog {
     Author      : Iris K
     Website     : https://techadviz.com/author/iriskim000/
     Twitter     : 
-    CreatedDate : 21.0.05-11
+    CreatedDate : 2024-05-11
     FileName    : Read-PasswordInputBoxDialog.ps1
     License     : (none asserted)
     Copyright   : (none asserted)
@@ -21454,7 +21553,7 @@ function set-AuthenticodeSignatureTDO {
                 Author      : Vadims Podans
                 Website     : http://www.sysadmins.lv/
                 Twitter     : 
-                CreatedDate : 21.0.08-22
+                CreatedDate : 2024-08-22
                 FileName    : test-CertificateTDO.ps1
                 License     : (none asserted)
                 Copyright   : Vadims Podans (c) 2009
@@ -21726,7 +21825,7 @@ function set-AuthenticodeSignatureTDO {
             PS> $signedfile = sign-xmlTDO -XmlPath 'C:\sc\powershell\PSScripts\build\cert\certsigningfiles-spec.xml' -certificate $cert -verbose ;
             PS> ([xml](gc 'C:\sc\powershell\PSScripts\build\cert\certsigningfiles-spec_signed.xml')).objs.outerxml ;
 
-                <Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/21.0.04"><S>PS_Trusted_Root_Cert.cer</S><S>AaaaAaaaAA.pfx</S><Signature xmlns="http://www.w3.org/2000/09/xmldsig#"><SignedInfo><CanonicalizationMethod Al
+                <Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><S>PS_Trusted_Root_Cert.cer</S><S>AaaaAaaaAA.pfx</S><Signature xmlns="http://www.w3.org/2000/09/xmldsig#"><SignedInfo><CanonicalizationMethod Al
                 gorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" /><SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" /><Reference URI=""><Transforms><Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enve
                 loped-signature" /></Transforms><DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1" /><DigestValue>ggDD8skFKEwPNNOs2WD9JsS/MBw=</DigestValue></Reference></SignedInfo><SignatureValue>KmmgyMFOicT4FRSKDqMyAJkbkgC9n
                 GLL72CWllumbL6MyxNNX9Rs3EVYE1B4+DB6grqpTjkEYvZwyp0vULuwMS8hAlm0Y6ftkoo4gLllVInVU4CNcYX9h4VSEJvEwIyrAdrSKUIlc9z6pnblxUKSHqbzLTNA8G2X979nfMpv6g0=</SignatureValue></Signature></Objs>
@@ -21739,7 +21838,7 @@ function set-AuthenticodeSignatureTDO {
 
                 Version xmlns                                           S                                          Signature
                 ------- -----                                           -                                          ---------
-                1.1.0.1 http://schemas.microsoft.com/powershell/21.0.04 {AA_Aaaaaaa_Aaaa_Aaaa.cer, AaaaAaaaAA.pfx} Signature
+                1.1.0.1 http://schemas.microsoft.com/powershell/2004/04 {AA_Aaaaaaa_Aaaa_Aaaa.cer, AaaaAaaaAA.pfx} Signature
 
             PS> $xml.Objs.s ;
 
@@ -28100,7 +28199,7 @@ function Write-ProgressHelper {
 
 #*======^ END FUNCTIONS ^======
 
-Export-ModuleMember -Function Add-ContentFixEncoding,Add-DirectoryWatch,Add-PSTitleBar,Authenticate-File,backup-FileTDO,block-fileTDO,clear-HostIndent,Close-IfAlreadyRunning,Compare-ObjectsSideBySide,Compare-ObjectsSideBySide3,Compare-ObjectsSideBySide4,Compress-ArchiveFile,convert-BinaryToDecimalStorageUnits,convert-ColorHexCodeToWindowsMediaColorsName,Convert-CustomObjectToXml,convert-DehydratedBytesToGB,convert-DehydratedBytesToMB,Convert-FileEncoding,ConvertFrom-CanonicalOU,ConvertFrom-CanonicalUser,ConvertFrom-CmdList,ConvertFrom-DN,ConvertFrom-IniFile,convertFrom-JsonSmart,convertFrom-MarkdownTable,ConvertFrom-SourceTable,Null,True,False,_debug-Column,_mask,_slice,_typeName,_errorRecord,ConvertFrom-UncPath,convert-HelpToMarkdown,_encodePartOfHtml,_getCode,_getRemark,Convert-NumbertoWords,_convert-3DigitNumberToWords,_convert-DecimalDigitToWord,_format-NumberWithCommas,Convert-Iso8601ToTraceDate,Parse-UtcBracketedTimestamp,Convert-TimeToIso8601DateString,Parse-UtcBracketedTimestamp,ConvertTo-HashIndexed,convertTo-MarkdownTable,convertTo-Object,ConvertTo-SRT,ConvertTo-StringSingleQuotedArrayLiteralTDO,ConvertTo-UncPath,Out-WpfGridTDO,New-RunspaceCleanupJob,_refresh,convert-VideoToMp3,Remove-InvalidFileNameCharsTDO,Remove-Chars,copy-Profile,copy-ProfileTDO,Count-Object,Create-ScheduledTaskLegacy,dump-Shortcuts,Echo-Finish,Echo-ScriptEnd,Echo-Start,Expand-ArchiveFile,Expand-ISOFileTDO,extract-Icon,Find-LockedFileProcess,Format-Json,format-NumberWithCommas,get-AliasDefinition,Get-ArchiveFileContents,Get-AverageItems,get-colorcombo,get-ColorNames,Get-CombinationTDO,Combination,Combination,ToString,Choose,Successor,Element,LargestV,ApplyTo2,ApplyTo,get-ConsoleText,Get-CountItems,Get-FileEncoding,Get-FileEncodingExtended,get-filesignature,Get-FileType,Get-FileVersionTDO,get-FolderEmpty,Get-FolderSize,Convert-FileSize,Get-FolderSize2,Get-FsoShortName,Get-FsoShortPath,Get-FsoTypeObj,get-HostIndent,Get-KnownFolderTDO,get-LocalDiskFreeSpaceTDO,get-LoremName,get-OSFullVersionTDO,Get-PermutationTDO,Permutation,Permutation,Successor,Factorial,ApplyTo,ToString,Get-ProductItems,get-ProfileFilesTDO,_get-BackFileFiles,get-PSBaselineAutoVariablesTDO,get-RegistryValue,get-RemainderTDO,Get-ScheduledTaskLegacy,Get-Shortcut,Get-SumItems,get-TaskReport,Get-Time,Get-TimeStamp,get-TimeStampNow,get-Uptime,get-uptimeEvent,Import-CsvFixEncoding,Invoke-DriveChkDskTDO,Invoke-Flasher,Invoke-Pause,Invoke-Pause2,Invoke-ProcessTDO,Invoke-ScriptBlock,invoke-SoundCue,Invoke-TakeownFileTDO,Invoke-TakeownFolderTDO,Invoke-TakeownRegistryTDO,Mount-MyPSDrives,mount-UnavailableMappedDrives,move-FileOnReboot,New-RandomFilename,New-RunspaceCleanupJobTDO,new-Shortcut,New-TemporaryFileTyped,out-Clipboard,Out-Excel,Out-Excel-Events,Output-XMLRendered,parse-PSTitleBar,play-beep,pop-HostIndent,Pop-LocationFirst,prompt-Continue,push-HostIndent,Read-FolderBrowserDialog,Read-Host2,Read-InputBoxChoice,Read-InputBoxChoiceHostUI,Read-InputBoxDialog,Read-InputChoiceTDO,Read-InputConsoleChoiceTDO,Read-MessageBoxDialog,read-MultiLineInputDialogAdvanced,read-MultiLineInputDialogAdvanced,Read-OpenFileDialog,Read-PasswordInputBoxDialog,rebuild-PSTitleBar,Remove-AliasTDO,Remove-AuthenticodeSignature,Remove-DirectoryWatch,Remove-InvalidFileNameCharsTDO,Remove-Chars,Remove-InvalidVariableNameChars,remove-ItemRetry,Remove-JsonComments,Remove-LinesTrailingSpaces,Remove-PSTitleBar,Remove-ScheduledTaskLegacy,remove-UnneededFileVariants,repair-FileEncodingTDO,Read-InputChoiceTDO,repair-FileEncodingMixed,Repair-VolumeTDO,replace-PSTitleBarText,reset-ConsoleColors,reset-HostIndent,Resize-ImageTDO,resolve-EnvironmentTDO,restore-FileTDO,Round-NumberTDO,Run-ScheduledTaskLegacy,Save-ConsoleOutputToClipBoard,search-Excel,select-first,Select-last,Select-StringAll,set-AuthenticodeSignatureTDO,test-CertificateTDO,_getstatus_,sign-xmlTDO,Test-XmlSignatureTDO,Remove-AuthenticodeSignature,set-ConsoleColors,Set-ContentFixEncoding,set-FileAssociation,set-HostIndent,set-ItemReadOnlyTDO,set-PSTitleBar,Set-RegistryValue,Set-Shortcut,Shorten-Path,show-FolderTreeTDO,Show-MsgBox,show-TrayTipTDO,start-sleepcountdown,Stop-BackgroundJobsTDO,stop-driveburn,test-AuthenticodeSignatureTDO,Test-XmlSignatureTDO,Test-FileBlockedStatusTDO,test-FileLock,test-FileSysAutomaticVariables,test-HashTDO,test-IsLink,test-isLocalPath,test-isNoProfile,test-IsUncPath,test-LineEndings,test-MediaFile,test-MissingMediaSummary,test-ModulesAvailable,Test-PendingRebootTDO,Test-RegistryKey,Test-RegistryValue,Test-RegistryValueNotNull,test-PSTitleBar,Test-RegistryKey,Test-RegistryValue,Test-RegistryValueNotNull,Touch-File,trim-FileList,unless,write-hostCallOutTDO,write-hostColorMatch,write-HostIndent,Write-ProgressHelper -Alias *
+Export-ModuleMember -Function Add-ContentFixEncoding,Add-DirectoryWatch,Add-PSTitleBar,Authenticate-File,backup-FileTDO,block-fileTDO,clear-HostIndent,Close-IfAlreadyRunning,Compare-ObjectsSideBySide,Compare-ObjectsSideBySide3,Compare-ObjectsSideBySide4,Compress-ArchiveFile,convert-BinaryToDecimalStorageUnits,convert-ColorHexCodeToWindowsMediaColorsName,Convert-CustomObjectToXml,convert-DehydratedBytesToGB,convert-DehydratedBytesToMB,Convert-ExcelToMarkdownTable,Convert-FileEncoding,ConvertFrom-CanonicalOU,ConvertFrom-CanonicalUser,ConvertFrom-CmdList,ConvertFrom-DN,ConvertFrom-IniFile,convertFrom-JsonSmart,convertFrom-MarkdownTable,ConvertFrom-SourceTable,Null,True,False,_debug-Column,_mask,_slice,_typeName,_errorRecord,ConvertFrom-UncPath,convert-HelpToMarkdown,_encodePartOfHtml,_getCode,_getRemark,Convert-NumbertoWords,_convert-3DigitNumberToWords,_convert-DecimalDigitToWord,_format-NumberWithCommas,Convert-Iso8601ToTraceDate,Parse-UtcBracketedTimestamp,Convert-TimeToIso8601DateString,Parse-UtcBracketedTimestamp,ConvertTo-HashIndexed,convertTo-MarkdownTable,convertTo-Object,ConvertTo-SRT,ConvertTo-StringSingleQuotedArrayLiteralTDO,ConvertTo-UncPath,Out-WpfGridTDO,New-RunspaceCleanupJob,_refresh,convert-VideoToMp3,Remove-InvalidFileNameCharsTDO,Remove-Chars,copy-Profile,copy-ProfileTDO,Count-Object,Create-ScheduledTaskLegacy,dump-Shortcuts,Echo-Finish,Echo-ScriptEnd,Echo-Start,Expand-ArchiveFile,Expand-ISOFileTDO,extract-Icon,Find-LockedFileProcess,Format-Json,format-NumberWithCommas,get-AliasDefinition,Get-ArchiveFileContents,Get-AverageItems,get-colorcombo,get-ColorNames,Get-CombinationTDO,Combination,Combination,ToString,Choose,Successor,Element,LargestV,ApplyTo2,ApplyTo,get-ConsoleText,Get-CountItems,Get-FileEncoding,Get-FileEncodingExtended,get-filesignature,Get-FileType,Get-FileVersionTDO,get-FolderEmpty,Get-FolderSize,Convert-FileSize,Get-FolderSize2,Get-FsoShortName,Get-FsoShortPath,Get-FsoTypeObj,get-HostIndent,Get-KnownFolderTDO,get-LocalDiskFreeSpaceTDO,get-LoremName,get-OSFullVersionTDO,Get-PermutationTDO,Permutation,Permutation,Successor,Factorial,ApplyTo,ToString,Get-ProductItems,get-ProfileFilesTDO,_get-BackFileFiles,get-PSBaselineAutoVariablesTDO,get-RegistryValue,get-RemainderTDO,Get-ScheduledTaskLegacy,Get-Shortcut,Get-SumItems,get-TaskReport,Get-Time,Get-TimeStamp,get-TimeStampNow,get-Uptime,get-uptimeEvent,Import-CsvFixEncoding,Invoke-DriveChkDskTDO,Invoke-Flasher,Invoke-Pause,Invoke-Pause2,Invoke-ProcessTDO,Invoke-ScriptBlock,invoke-SoundCue,Invoke-TakeownFileTDO,Invoke-TakeownFolderTDO,Invoke-TakeownRegistryTDO,Mount-MyPSDrives,mount-UnavailableMappedDrives,move-FileOnReboot,New-RandomFilename,New-RunspaceCleanupJobTDO,new-Shortcut,New-TemporaryFileTyped,out-Clipboard,Out-Excel,Out-Excel-Events,Output-XMLRendered,parse-PSTitleBar,play-beep,pop-HostIndent,Pop-LocationFirst,prompt-Continue,push-HostIndent,Read-FolderBrowserDialog,Read-Host2,Read-InputBoxChoice,Read-InputBoxChoiceHostUI,Read-InputBoxDialog,Read-InputChoiceTDO,Read-InputConsoleChoiceTDO,Read-MessageBoxDialog,read-MultiLineInputDialogAdvanced,read-MultiLineInputDialogAdvanced,Read-OpenFileDialog,Read-PasswordInputBoxDialog,rebuild-PSTitleBar,Remove-AliasTDO,Remove-AuthenticodeSignature,Remove-DirectoryWatch,Remove-InvalidFileNameCharsTDO,Remove-Chars,Remove-InvalidVariableNameChars,remove-ItemRetry,Remove-JsonComments,Remove-LinesTrailingSpaces,Remove-PSTitleBar,Remove-ScheduledTaskLegacy,remove-UnneededFileVariants,repair-FileEncodingTDO,Read-InputChoiceTDO,repair-FileEncodingMixed,Repair-VolumeTDO,replace-PSTitleBarText,reset-ConsoleColors,reset-HostIndent,Resize-ImageTDO,resolve-EnvironmentTDO,restore-FileTDO,Round-NumberTDO,Run-ScheduledTaskLegacy,Save-ConsoleOutputToClipBoard,search-Excel,select-first,Select-last,Select-StringAll,set-AuthenticodeSignatureTDO,test-CertificateTDO,_getstatus_,sign-xmlTDO,Test-XmlSignatureTDO,Remove-AuthenticodeSignature,set-ConsoleColors,Set-ContentFixEncoding,set-FileAssociation,set-HostIndent,set-ItemReadOnlyTDO,set-PSTitleBar,Set-RegistryValue,Set-Shortcut,Shorten-Path,show-FolderTreeTDO,Show-MsgBox,show-TrayTipTDO,start-sleepcountdown,Stop-BackgroundJobsTDO,stop-driveburn,test-AuthenticodeSignatureTDO,Test-XmlSignatureTDO,Test-FileBlockedStatusTDO,test-FileLock,test-FileSysAutomaticVariables,test-HashTDO,test-IsLink,test-isLocalPath,test-isNoProfile,test-IsUncPath,test-LineEndings,test-MediaFile,test-MissingMediaSummary,test-ModulesAvailable,Test-PendingRebootTDO,Test-RegistryKey,Test-RegistryValue,Test-RegistryValueNotNull,test-PSTitleBar,Test-RegistryKey,Test-RegistryValue,Test-RegistryValueNotNull,Touch-File,trim-FileList,unless,write-hostCallOutTDO,write-hostColorMatch,write-HostIndent,Write-ProgressHelper -Alias *
 
 
 
@@ -28108,8 +28207,8 @@ Export-ModuleMember -Function Add-ContentFixEncoding,Add-DirectoryWatch,Add-PSTi
 # SIG # Begin signature block
 # MIIELgYJKoZIhvcNAQcCoIIEHzCCBBsCAQExCzAJBgUrDgMCGgUAMGkGCisGAQQB
 # gjcCAQSgWzBZMDQGCisGAQQBgjcCAR4wJgIDAQAABBAfzDtgWUsITrck0sYpfvNR
-# AgEAAgEAAgEAAgEAAgEAMCEwCQYFKw4DAhoFAAQUulIs6pFgDoMkJUfRDZpiuqfs
-# J5WgggI4MIICNDCCAaGgAwIBAgIQWsnStFUuSIVNR8uhNSlE6TAJBgUrDgMCHQUA
+# AgEAAgEAAgEAAgEAAgEAMCEwCQYFKw4DAhoFAAQU1bcC2h6LUzXHsgV3/tiXUCBs
+# xjygggI4MIICNDCCAaGgAwIBAgIQWsnStFUuSIVNR8uhNSlE6TAJBgUrDgMCHQUA
 # MCwxKjAoBgNVBAMTIVBvd2VyU2hlbGwgTG9jYWwgQ2VydGlmaWNhdGUgUm9vdDAe
 # Fw0xNDEyMjkxNzA3MzNaFw0zOTEyMzEyMzU5NTlaMBUxEzARBgNVBAMTClRvZGRT
 # ZWxmSUkwgZ8wDQYJKoZIhvcNAQEBBQADgY0AMIGJAoGBALqRVt7uNweTkZZ+16QG
@@ -28124,9 +28223,9 @@ Export-ModuleMember -Function Add-ContentFixEncoding,Add-DirectoryWatch,Add-PSTi
 # AWAwggFcAgEBMEAwLDEqMCgGA1UEAxMhUG93ZXJTaGVsbCBMb2NhbCBDZXJ0aWZp
 # Y2F0ZSBSb290AhBaydK0VS5IhU1Hy6E1KUTpMAkGBSsOAwIaBQCgeDAYBgorBgEE
 # AYI3AgEMMQowCKACgAChAoAAMBkGCSqGSIb3DQEJAzEMBgorBgEEAYI3AgEEMBwG
-# CisGAQQBgjcCAQsxDjAMBgorBgEEAYI3AgEVMCMGCSqGSIb3DQEJBDEWBBQc2P6+
-# Jj2PIFZaX6w9IjPukYG0bzANBgkqhkiG9w0BAQEFAASBgGnrVVYt0UErhJM7xjz7
-# NQUlCyWPLDYCKiV1C5w/A4nvPIHWnJ90ZxCPSSEFfphiHWCzJQoL8HI5wQR2g6qv
-# w5ToxnDpDU/pZcAlolKmwdUMfTha17xkh1WdQx3Sd2AeqOSwLNCG0XNcpBgIYRY4
-# dZ3FV1xlC1lVQKjTeToobhue
+# CisGAQQBgjcCAQsxDjAMBgorBgEEAYI3AgEVMCMGCSqGSIb3DQEJBDEWBBTpBrdu
+# rJbRsJgqfd8y8Erp793MbTANBgkqhkiG9w0BAQEFAASBgFJyQtu+JBCP2MZxncr8
+# 0Zw/QKBDjIQcXhuHa+951qy7CeXXCbuDTwV/c5rq6ZISDJxPDejAgnS4GwsE1iNV
+# QYjFGwX2cJ6QEFjW+wXEu10dIv/LryvSUAWAzSqoumQiLMiuMVhSNBIxW5JDIE7P
+# rfpERrj3lNBJVTwVMI2gldy1
 # SIG # End signature block
