@@ -17,6 +17,7 @@ function Import-CsvFixEncoding {
 	Github      : https://github.com/tostka/verb-io
 	Tags        : Powershell,CSV,Encoding
 	REVISIONS
+	* 3:52 PM 12/22/2026 added Alias('ipcsvfix')
 	* 9/16/2026 posh1.0 debut
 	.DESCRIPTION
 	Import-CsvFixEncoding is a pass-through wrapper for the built-in Import-Csv
@@ -52,6 +53,7 @@ function Import-CsvFixEncoding {
     https://github.com/tostka/verb-io
 	#>
 	[CmdletBinding()]
+  [Alias('ipcsvfix')]
 	PARAM(
 		[Parameter(Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName, HelpMessage = 'Path to one or more input CSV files (supports wildcards)')]
 			[ValidateNotNullOrEmpty()]
